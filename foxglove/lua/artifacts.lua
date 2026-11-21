@@ -72,6 +72,31 @@ local function write_lnav(p)
   f:close()
 end
 
+local function write_devicons(p)
+  local ok, sets = pcall(require, 'nvim-web-devicons.icons-default')
+  if not ok then
+    os.remove(cache_dir .. '/devicons.lua')
+    return
+  end
+  local colors = { ['#6d8086'] = true }
+  for _, set in pairs(sets) do
+    for _, icon in pairs(set) do
+      if icon.color then colors[icon.color:lower()] = true end
+    end
+  end
+  local sorted = vim.tbl_keys(colors)
+  table.sort(sorted)
+
+  local devicon_color = require('foxglove.devicons').icon_color
+  local f = assert(io.open(cache_dir .. '/devicons.lua', 'w'))
+  f:write('return {\n')
+  for _, color in ipairs(sorted) do
+    f:write(string.format("  ['%s'] = '%s',\n", color, devicon_color(color, p)))
+  end
+  f:write('}\n')
+  f:close()
+end
+
 function M.write(name, palette)
   local p = palette or require('foxglove').palette or {}
   assert(p.base1, 'artifacts: no palette applied')
@@ -80,6 +105,7 @@ function M.write(name, palette)
   local cache = write_cache(name, p)
   write_delta(p)
   write_lnav(p)
+  write_devicons(p)
   return cache
 end
 

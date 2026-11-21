@@ -41,7 +41,7 @@ end
 
 require('lazy').setup(specs, {
 
-  dev = { path = '~/code/lua', fallback = true },
+  dev = { path = '~/repos', fallback = true },
 
   local_spec = false,
 })

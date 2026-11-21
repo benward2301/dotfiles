@@ -5,6 +5,9 @@ return {
   lazy = false,
   priority = 1000,
   mini = true,
+  dependencies = {
+    { 'nvim-tree/nvim-web-devicons', opts = {} }
+  },
   config = function()
     local highlight = require('foxglove').highlight
 

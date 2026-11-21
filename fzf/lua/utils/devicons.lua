@@ -2,15 +2,22 @@
 local colors = require('utils.colors')
 local data = require('data.devicons')
 
+local ok, icon_colors = pcall(dofile, (os.getenv('HOME') or '') .. '/.local/share/foxglove/devicons.lua')
+if not ok or type(icon_colors) ~= 'table' then
+  icon_colors = {}
+end
+
+local function palette_color(color)
+  return icon_colors[color:lower()] or color
+end
+
 local M = {}
 
-local variant = data[colors.is_dark() and 'dark' or 'light']
-
 local by_filename, by_ext, by_ext_2part, ext_has_2part = {}, {}, {}, {}
-for k, v in pairs(variant.by_filename) do
+for k, v in pairs(data.by_filename) do
   by_filename[k:lower()] = v
 end
-for k, v in pairs(variant.by_extension) do
+for k, v in pairs(data.by_extension) do
   local key = k:lower()
   if key:find('.', 1, true) then
     by_ext_2part[key] = v
@@ -52,11 +59,11 @@ end
 
 function M.icon(path)
   local r = lookup(path)
-  return r.icon, r.color
+  return r.icon, r.color and palette_color(r.color)
 end
 
 function M.dir_icon()
-  return data.dir.icon, data.dir.color
+  return data.dir.icon, data.dir.color and palette_color(data.dir.color)
 end
 
 function M.ansi(path)

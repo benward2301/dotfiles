@@ -186,7 +186,6 @@ done < <(grep '^font-' /bundle/sources.lock)
 
 log "Copying the dotfiles"
 cp -a "$src/dotfiles" "$payload/dotfiles"
-[[ -e $payload/dotfiles/eza/theme.yml ]] || ln -s theme-universal.yml "$payload/dotfiles/eza/theme.yml"
 git config --global --add safe.directory '*'
 dotfiles_status=$(git -C "$payload/dotfiles" status --porcelain --ignore-submodules=none)
 mkdir -p "$payload/terminfo"

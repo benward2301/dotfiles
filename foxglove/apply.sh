@@ -32,9 +32,7 @@ apply_downstream() {
     ln -sf "$lnav_vars" "$HOME/.config/lnav/configs/installed/20-foxglove-palette.json"
   fi
 
-  local variant=dark
-  foxglove dark || variant=light
-  ln -sf "theme-${variant}.yml" "$XDG_CONFIG/eza/theme.yml"
+  nvim -l "$XDG_CONFIG/eza/gen-theme.lua" "$XDG_CONFIG/eza" || echo "apply.sh: eza theme generation failed; keeping the previous theme" >&2
   touch "$HOME/.wezterm.lua"
 
   local bg bg_inactive fg fg_inactive

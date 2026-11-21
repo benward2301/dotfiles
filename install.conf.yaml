@@ -90,9 +90,6 @@
       [ -f "$HOME/.terminfo/w/wezterm" ] && chmod u+w "$HOME/.terminfo/w/wezterm"
       tic -x wezterm/wezterm.terminfo
 
-  - description: Default the eza theme to the background-universal icon colours
-    command: '[ -e eza/theme.yml ] || ln -s theme-universal.yml eza/theme.yml'
-
   - description: Register fonts
     command: |
       if command -v fc-cache >/dev/null 2>&1; then
