@@ -7,7 +7,7 @@ local config = wezterm.config_builder()
 config.default_prog = { "/usr/bin/env", "zsh", "-l" }
 config.harfbuzz_features = { "calt=0" }
 
-config.font = wezterm.font("Liga SFMono Nerd Font")
+config.font = wezterm.font_with_fallback({ "Liga SFMono Nerd Font", "Symbols Nerd Font Mono" })
 config.show_close_tab_button_in_tabs = false
 config.switch_to_last_active_tab_when_closing_tab = true
 config.warn_about_missing_glyphs = false

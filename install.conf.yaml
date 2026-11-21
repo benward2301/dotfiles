@@ -56,7 +56,7 @@
       path: resources/fonts/*
 
 - shell:
-  - description: Install LigaSFMono Nerd Font
+  - description: Install LigaSFMono Nerd Font and Symbols Nerd Font Mono
     command: |
       if command -v mise >/dev/null 2>&1; then
         mise run install-fonts

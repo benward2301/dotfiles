@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Download LigaSFMono Nerd Font from GitHub"
+#MISE description="Download LigaSFMono Nerd Font and Symbols Nerd Font Mono from GitHub"
 set -euo pipefail
 
 case "$(uname -s)" in
@@ -15,5 +15,11 @@ for variant in Bold BoldItalic Heavy HeavyItalic Light LightItalic Medium Medium
   echo "  fetching $file"
   curl -fsSL "https://raw.githubusercontent.com/shaunsingh/SFMono-Nerd-Font-Ligaturized/main/$file" -o "$FONT_DIR/$file"
 done
+
+symbols=SymbolsNerdFontMono-Regular.ttf
+if [[ ! -f "$FONT_DIR/$symbols" ]]; then
+  echo "  fetching $symbols"
+  curl -fsSL "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v3.5.1/patched-fonts/NerdFontsSymbolsOnly/$symbols" -o "$FONT_DIR/$symbols"
+fi
 
 command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true

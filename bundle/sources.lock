@@ -22,3 +22,4 @@ font-Regular        30c393a05c951cc1802ffa4c1280742dec724ca0f1dfc31279ca1772b11e
 font-RegularItalic  6fd9d03bc462d1257e5b31c041794d37d55fc61237d9828e6abe24bf6315e198 https://raw.githubusercontent.com/shaunsingh/SFMono-Nerd-Font-Ligaturized/main/LigaSFMonoNerdFont-RegularItalic.otf
 font-Semibold       5b90a97c2d24d04aeb2030336ba56617abe858ad77fdd40ed39d542cd931799b https://raw.githubusercontent.com/shaunsingh/SFMono-Nerd-Font-Ligaturized/main/LigaSFMonoNerdFont-Semibold.otf
 font-SemiboldItalic 0d65c7647c21a65d01b336d80c083bb3d872bb91a7079a6ff725125a58cb1837 https://raw.githubusercontent.com/shaunsingh/SFMono-Nerd-Font-Ligaturized/main/LigaSFMonoNerdFont-SemiboldItalic.otf
+font-Symbols        fe471e538392f51910faab985fa8e192a39dd3426125edd15b71b3680df0e749 https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v3.5.1/patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFontMono-Regular.ttf
