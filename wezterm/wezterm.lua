@@ -8,6 +8,18 @@ config.default_prog = { "/usr/bin/env", "zsh", "-l" }
 config.harfbuzz_features = { "calt=0" }
 
 config.font = wezterm.font_with_fallback({ "Liga SFMono Nerd Font", "Symbols Nerd Font Mono" })
+
+local function bold_font(style)
+  return wezterm.font_with_fallback({
+    { family = "Liga SFMono Nerd Font", weight = "Bold", style = style },
+    { family = "Symbols Nerd Font Mono", weight = "Bold", style = style },
+  })
+end
+config.font_rules = {
+  { intensity = "Bold", italic = false, font = bold_font("Normal") },
+  { intensity = "Bold", italic = true, font = bold_font("Italic") },
+}
+
 config.show_close_tab_button_in_tabs = false
 config.switch_to_last_active_tab_when_closing_tab = true
 config.warn_about_missing_glyphs = false
