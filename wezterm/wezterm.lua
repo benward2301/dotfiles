@@ -28,6 +28,7 @@ config.line_height = 1.1
 config.window_padding = { bottom = 0 }
 
 config.term = "wezterm"
+config.use_ime = false
 
 wezterm.on("gui-startup", function(cmd)
   local _, pane, window = wezterm.mux.spawn_window(cmd or {})
