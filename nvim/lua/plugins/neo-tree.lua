@@ -38,30 +38,28 @@ return {
       return renderer.get_all_visible_nodes(state.tree)
     end
 
+    local function get_scope_dir(state)
+      local node = state.tree:get_node()
+      return node.type == 'directory' and node:get_id() or vim.fn.fnamemodify(node:get_id(), ':h')
+    end
+
     local neo_tree_mappings = {
       ['l'] = 'open_with_window_picker',
       ['f'] = {
-        function()
-          if ppath then
-            require('neo-tree.command').execute {
-              action = 'show',
-              source = 'filesystem',
-              reveal_file = ppath,
-              reveal_force_cwd = true,
-            }
-          end
-        end,
-        desc = 'select open file',
-      },
-      ['F'] = {
         function(state)
-          local node = state.tree:get_node()
-          local scope_dir = node.type == 'directory' and node:get_id() or vim.fn.fnamemodify(node:get_id(), ':h')
-          require('fzf-lua').files { cwd = scope_dir }
+          require('fzf-lua').files { cwd = get_scope_dir(state) }
         end,
         desc = 'search files in directory',
       },
-      ['O'] = {
+      ['s'] = {
+        function(state)
+          require('fzf-lua').live_grep { cwd = get_scope_dir(state) }
+        end,
+        desc = 'grep in directory',
+      },
+      ['ws'] = 'open_split',
+      ['wv'] = 'open_vsplit',
+      ['E'] = {
         function(state)
           vim.cmd('Oil --float ' .. state.tree:get_node().path)
         end,
@@ -419,6 +417,7 @@ return {
       redraw_after_depthlevel_change(state, false)
     end
 
+    neo_tree_mappings['w'] = 'none'
     neo_tree_mappings['z'] = 'none'
     neo_tree_mappings['zo'] = neotree_zo
     neo_tree_mappings['zO'] = neotree_zO
