@@ -274,14 +274,23 @@ return {
     vim.keymap.set('v', 'gws', fzf.grep_visual, { desc = 'search for selection by grep' })
 
     vim.keymap.set('n', '<A-c>', function()
+      local _, _, color_dir = fzf.utils.ansi_from_hl('FzfLuaDirPart', '')
       fzf.fzf_exec('fd --type d --hidden --exclude .git', {
         winopts = { title = ' Directories ' },
+        multiprocess = false,
+        fn_transform = function(x)
+          local dir, name = x:match '^(.*/)([^/]+/?)$'
+          if not dir then
+            return x
+          end
+          return color_dir(dir) .. name
+        end,
         actions = {
           ['default'] = function(selected)
             if not selected or #selected == 0 then
               return
             end
-            local full_path = vim.fn.fnamemodify(selected[1], ':p'):gsub('/$', '')
+            local full_path = vim.fn.fnamemodify(fzf.utils.strip_ansi_coloring(selected[1]), ':p'):gsub('/$', '')
 
             require('neo-tree.command').execute {
               action = 'focus',
