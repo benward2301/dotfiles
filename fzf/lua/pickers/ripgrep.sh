@@ -34,9 +34,8 @@ exit_code=$?
 
 if [[ $exit_code -eq 2 ]]; then
   RG_CMD="rg --line-number --color=always --smart-case$(frg_shquote "$@")"
-  RELOAD="reload:q={q}; { if [[ \"\$q\" == *\" -- \"* ]]; then setopt shwordsplit noglob 2>/dev/null || set -f; $RG_CMD \${q%% -- *} -- \"\${q#* -- }\" 2>&1 || :; else $RG_CMD \"\$q\" 2>&1 || :; fi; } | \"\$FZF_DIR/lib/add-rg-icons.lua\""
-  IGLOB='q=$FZF_QUERY; if [[ "$q" == *" -- "* ]]; then r="beginning-of-line+put(--iglob  )+beginning-of-line"; else r="beginning-of-line+put(--iglob  -- )+beginning-of-line"; fi; for ((i=0;i<8;i++)); do r+=+forward-char; done; printf %s "$r"'
-  NO_IGNORE='q=$FZF_QUERY; if [[ "$q" == *--no-ignore* ]]; then echo nop; elif [[ "$q" == *" -- "* ]]; then echo "beginning-of-line+put(--no-ignore )+end-of-line"; else echo "beginning-of-line+put(--no-ignore -- )+end-of-line"; fi'
+  RELOAD="reload:q={q}; { if [[ \"\$q\" == *\" -- \"* ]]; then setopt shwordsplit noglob 2>/dev/null || set -f; $RG_CMD \${q#* -- } -e \"\${q%% -- *}\" 2>&1 || :; else $RG_CMD -e \"\$q\" 2>&1 || :; fi; } | \"\$FZF_DIR/lib/add-rg-icons.lua\""
+  NO_IGNORE='q=$FZF_QUERY; if [[ "$q" == *--no-ignore* ]]; then echo nop; elif [[ "$q" == *" -- "* ]]; then echo "end-of-line+put( --no-ignore)"; else echo "end-of-line+put( -- --no-ignore)"; fi'
 
   raw_output=$(FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --bind 'space:put( )' --prompt='󰄾 '" \
   fzf --disabled \
@@ -45,7 +44,6 @@ if [[ $exit_code -eq 2 ]]; then
       --multi \
       --bind "start:$RELOAD" --bind "change:$RELOAD" \
       --bind "alt-r:$RELOAD" \
-      --bind "ctrl-g:transform:$IGLOB" \
       --bind "alt-i:transform:$NO_IGNORE" \
       --bind "ctrl-o:become:$OPENER" \
       --bind "ctrl-x:execute:$OPENER" --bind "ctrl-x:+$RELOAD" \
