@@ -563,13 +563,13 @@ for i = 1, 8 do
   })
 end
 
-local smart_splits = wezterm.plugin.require("https://github.com/mrjones2014/smart-splits.nvim")
-smart_splits.apply_to_config(config, {
-  modifiers = {
-    move = "ALT",
-    resize = "ALT|SHIFT",
-  },
-})
+for key, dir in pairs({ h = "Left", j = "Down", k = "Up", l = "Right" }) do
+  table.insert(config.keys, {
+    key = key:upper(),
+    mods = "CTRL|SHIFT|ALT",
+    action = act.AdjustPaneSize({ dir, 3 }),
+  })
+end
 
 config.quick_select_patterns = {}
 

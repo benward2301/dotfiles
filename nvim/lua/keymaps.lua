@@ -162,19 +162,68 @@ map('n', '<A-B>', function()
   vim.api.nvim_input '[b'
 end)
 
-map({ 'i', 't' }, '<A-h>', function()
-  vim.cmd 'wincmd h'
-  vim.api.nvim_input '<esc>'
-end)
-map({ 'i', 't' }, '<A-j>', function()
-  vim.cmd 'wincmd j'
-  vim.api.nvim_input '<esc>'
-end)
-map({ 'i', 't' }, '<A-k>', function()
-  vim.cmd 'wincmd k'
-  vim.api.nvim_input '<esc>'
-end)
-map({ 'i', 't' }, '<A-l>', function()
-  vim.cmd 'wincmd l'
-  vim.api.nvim_input '<esc>'
-end)
+local function has_neighbor(dir)
+  return vim.fn.winnr(dir) ~= vim.fn.winnr()
+end
+
+local opposite = { h = 'l', j = 'k', k = 'j', l = 'h' }
+
+local function wrap_move(dir)
+  if has_neighbor(dir) then
+    vim.cmd('wincmd ' .. dir)
+  else
+    vim.cmd('999wincmd ' .. opposite[dir])
+  end
+end
+
+local function resize(dir)
+  local step = 3
+  local horizontal = dir == 'h' or dir == 'l'
+  local after = horizontal and 'l' or 'j'
+  if not has_neighbor(after) and not has_neighbor(opposite[after]) then
+    return
+  end
+  local sign
+  if dir == 'h' or dir == 'k' then
+    sign = has_neighbor(after) and '-' or '+'
+  else
+    sign = has_neighbor(after) and '+' or '-'
+  end
+  vim.cmd((horizontal and 'vertical ' or '') .. 'resize ' .. sign .. step)
+end
+
+local function swap_buf(dir)
+  local src = vim.api.nvim_get_current_win()
+  local dst = vim.fn.win_getid(vim.fn.winnr(has_neighbor(dir) and dir or ('999' .. opposite[dir])))
+  if src == dst or vim.wo[src].winfixbuf or vim.wo[dst].winfixbuf then
+    return
+  end
+  local src_buf, dst_buf = vim.api.nvim_win_get_buf(src), vim.api.nvim_win_get_buf(dst)
+  local src_view = vim.api.nvim_win_call(src, vim.fn.winsaveview)
+  local dst_view = vim.api.nvim_win_call(dst, vim.fn.winsaveview)
+  vim.api.nvim_win_set_buf(src, dst_buf)
+  vim.api.nvim_win_set_buf(dst, src_buf)
+  vim.api.nvim_win_call(src, function()
+    vim.fn.winrestview(dst_view)
+  end)
+  vim.api.nvim_win_call(dst, function()
+    vim.fn.winrestview(src_view)
+  end)
+  vim.api.nvim_set_current_win(dst)
+end
+
+for _, dir in ipairs { 'h', 'j', 'k', 'l' } do
+  map('n', '<leader>' .. dir:upper(), function()
+    swap_buf(dir)
+  end, { desc = 'swap buffer ' .. dir })
+  map('n', '<A-' .. dir .. '>', function()
+    wrap_move(dir)
+  end, { desc = 'focus window ' .. dir })
+  map({ 'i', 't' }, '<A-' .. dir .. '>', function()
+    wrap_move(dir)
+    vim.api.nvim_input '<esc>'
+  end)
+  map('n', '<A-' .. dir:upper() .. '>', function()
+    resize(dir)
+  end, { desc = 'resize window ' .. dir })
+end

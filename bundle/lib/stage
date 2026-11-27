@@ -257,12 +257,8 @@ sheldon --quiet lock
 mkdir -p "$HOME/.cache/tealdeer/tldr-pages"
 tldr --update --quiet
 
-wezterm_plugin=.local/share/wezterm/plugins/httpssCssZssZsgithubsDscomsZsmrjones2014sZssmart-splitssDsnvim
-mkdir -p "$HOME/$(dirname "$wezterm_plugin")"
-cp -a "$HOME/.local/share/nvim/lazy/smart-splits.nvim" "$HOME/$wezterm_plugin"
-
 for path in .local/share/nvim/lazy .local/share/nvim/mason .local/share/nvim/site \
-  .local/share/sheldon .cache/tealdeer "$wezterm_plugin"; do
+  .local/share/sheldon .cache/tealdeer; do
   mkdir -p "$payload/home/$(dirname "$path")"
   cp -a "$HOME/$path" "$payload/home/$path"
 done
