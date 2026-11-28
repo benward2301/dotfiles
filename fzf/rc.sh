@@ -135,7 +135,7 @@ export FZF_NAVIGATOR_SHOW_IGNORED=1
 export FZF_NAVIGATOR_HIDE_HELP=1
 export FZF_NAVIGATOR_BINDINGS=";:go_home,ctrl-alt-h:toggle_hidden_files,alt-i:toggle_ignored_files,space:open,ctrl-x:open"
 export FZF_NAVIGATOR_FILE_PREVIEW_COMMAND="$FZF_DIR/lib/preview.sh"
-export FZF_NAVIGATOR_OPTS="--no-hscroll --bold"
+export FZF_NAVIGATOR_OPTS="--no-hscroll --bold --preview-window=hidden"
 [ -f "$FZF_DIR/navigator/fzf-navigator.sh" ] &&
   source "$FZF_DIR/navigator/fzf-navigator.sh"
 
