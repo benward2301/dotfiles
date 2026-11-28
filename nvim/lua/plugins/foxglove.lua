@@ -11,26 +11,6 @@ return {
   config = function()
     local highlight = require('foxglove').highlight
 
-    require('foxglove').setup {
-      maps = {
-        move_down = { '<Tab>', '<C-j>', '<C-n>' },
-        move_up = { '<S-Tab>', '<C-k>', '<C-p>' },
-        next_tab = { '<M-n>' },
-      },
-    }
-
-    vim.api.nvim_create_autocmd('User', {
-      pattern = 'FoxgloveThemeChanged',
-      callback = function(ev)
-        local name = ev.data.theme.palette
-        local palette_changed = not ev.data.previous or ev.data.previous.palette ~= name
-        if palette_changed then
-          require('artifacts').write(name, require('foxglove').palette())
-        end
-        vim.system({ xdg_config .. '/foxglove/apply.sh' }, { detach = true })
-      end,
-    })
-
     local function pmenu_match_color(p)
       return p.name == 'carbon-light' and '#eb6200' or p.name == 'carbonfox' and '#ffb784' or nil
     end
@@ -57,5 +37,25 @@ return {
         underdouble = true,
       }
     end)
+
+    require('foxglove').setup {
+      maps = {
+        move_down = { '<Tab>', '<C-j>', '<C-n>' },
+        move_up = { '<S-Tab>', '<C-k>', '<C-p>' },
+        next_tab = { '<M-n>' },
+      },
+    }
+
+    vim.api.nvim_create_autocmd('User', {
+      pattern = 'FoxgloveThemeChanged',
+      callback = function(ev)
+        local name = ev.data.theme.palette
+        local palette_changed = not ev.data.previous or ev.data.previous.palette ~= name
+        if palette_changed then
+          require('artifacts').write(name, require('foxglove').palette())
+        end
+        vim.system({ xdg_config .. '/foxglove/apply.sh' }, { detach = true })
+      end,
+    })
   end,
 }
