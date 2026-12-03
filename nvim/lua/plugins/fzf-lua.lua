@@ -79,8 +79,7 @@ return {
 
     local function build_fzf_colors()
       local p = require('foxglove').palette() or {}
-      local hl = vim.api.nvim_get_hl(0, { name = 'PmenuMatch', link = false })
-      local match = hl.fg and string.format('#%06x', hl.fg) or p.text1
+      local match = p.match or p.text1
       return {
         ['fg'] = '-1',
         ['fg+'] = p.text1,

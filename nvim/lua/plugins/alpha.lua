@@ -6,6 +6,9 @@ return {
     require('foxglove').highlight('AlphaDirPart', function(palette)
       return { fg = palette.subtext1 }
     end)
+    require('foxglove').highlight('AlphaHeader', function(palette)
+      return { fg = palette.splash }
+    end)
 
     local theta = require 'alpha.themes.theta'
     local dashboard = require 'alpha.themes.dashboard'
