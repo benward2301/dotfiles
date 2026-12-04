@@ -77,10 +77,10 @@ class _HotTitle(str):
 
 for _m in vd.menus:
     if _m.title == 'Plot':
-        _m.title = _HotTitle('Plot', 3)
+        _m.title = _HotTitle('Plot', 1)
 main_menu.pop('p', None)
-main_menu['t'] = 'Plot'
+main_menu['l'] = 'Plot'
 BaseSheet.unbindkey('Alt+p')
-BaseSheet.bindkey('Alt+t', 'menu-plot')
+BaseSheet.bindkey('Alt+l', 'menu-plot')
 
 Sheet.bindkey('Esc', 'highlight-clear')
