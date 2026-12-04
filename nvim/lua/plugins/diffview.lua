@@ -1,5 +1,5 @@
 return {
-  'sindrets/diffview.nvim',
+  'dlyongemallo/diffview-plus.nvim',
   event = 'VeryLazy',
   cmd = {
     'DiffviewOpen',
@@ -15,6 +15,14 @@ return {
       return not not string.match(vim.fn.expand '%', '^diffview.*Panel$')
     end
     local diffview_common_keymap = {
+      {
+        'n',
+        'q',
+        function()
+          vim.cmd 'DiffviewClose'
+        end,
+        { desc = 'Close Diffview' },
+      },
       {
         'n',
         's',
@@ -82,13 +90,22 @@ return {
     require('diffview').setup {
       file_panel = {
         win_config = {
-          position = 'bottom',
-          height = 20,
+          position = 'left',
+          width = 35,
+        },
+      },
+      view = {
+        default = { layout = 'diff1_inline' },
+        inline = { fold_unchanged = true, deletion_highlight = 'full_width' },
+        cycle_layouts = {
+          default = { 'diff1_inline', 'diff2_horizontal' },
         },
       },
       keymaps = {
         view = diffview_common_keymap,
-        file_panel = diffview_common_keymap,
+        file_panel = vim.list_extend({
+          { 'n', 'l', actions.focus_entry, { desc = 'Open the diff and focus it (toggle folder on directories)' } },
+        }, diffview_common_keymap),
         file_history_panel = diffview_common_keymap,
       },
       hooks = {
@@ -107,9 +124,16 @@ return {
 
     vim.keymap.set('n', '<leader>d', ':DiffviewOpen<CR>')
 
-    require('foxglove').highlight('DiffviewDiffDelete', function(p)
-      return { fg = p.subtext1 }
+    local hl = require('foxglove').highlight
+    hl('DiffviewDiffDelete', function(p)
+      return { bg = p.red4 }
     end)
-    vim.opt.fillchars:append { diff = '╱' }
+    hl('DiffviewDiffChange', function(p)
+      return { bg = p.green4 }
+    end)
+    hl('DiffviewDiffTextInline', function(p)
+      return { bg = p.green3 }
+    end)
+    vim.opt.fillchars:append { diff = ' ' }
   end,
 }

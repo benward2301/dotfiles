@@ -5,6 +5,9 @@ return {
   config = function()
     require('ufo').setup {
       provider_selector = function()
+        if vim.t.diffview_view_initialized then
+          return ''
+        end
         return { 'treesitter', 'indent' }
       end,
     }
