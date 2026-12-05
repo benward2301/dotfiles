@@ -19,7 +19,11 @@ return {
         'n',
         'q',
         function()
-          vim.cmd 'DiffviewClose'
+          if #vim.api.nvim_list_tabpages() > 1 then
+            vim.cmd 'tabclose'
+          else
+            vim.cmd 'qall'
+          end
         end,
         { desc = 'Close Diffview' },
       },
@@ -109,6 +113,13 @@ return {
         file_history_panel = diffview_common_keymap,
       },
       hooks = {
+        diff_buf_win_enter = function(_, winid)
+          vim.api.nvim_win_call(winid, function()
+            if vim.wo.diff then
+              vim.opt_local.winhighlight:append { DiffDelete = 'DiffviewDiffDeleteFiller' }
+            end
+          end)
+        end,
         view_opened = function()
           if vim.g.diffview_replace_tab then
             vim.g.diffview_replace_tab = nil
@@ -127,10 +138,11 @@ return {
     require('foxglove').highlight(function(p)
       return {
         DiffviewDiffDelete = { bg = p.red4 },
+        DiffviewDiffDeleteFiller = { bg = p.red4, fg = p.base4 },
         DiffviewDiffChange = { bg = p.green4 },
         DiffviewDiffTextInline = { bg = p.green3 },
       }
     end)
-    vim.opt.fillchars:append { diff = ' ' }
+    vim.opt.fillchars:append { diff = '╱' }
   end,
 }
