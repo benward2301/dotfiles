@@ -21,8 +21,8 @@ return {
     vim.keymap.set('n', 'zR', require('ufo').openAllFolds)
     vim.keymap.set('n', 'zM', require('ufo').closeAllFolds)
 
-    require('foxglove').highlight('FoldColumn', function(c)
-      return { fg = c.text2 }
+    require('foxglove').highlight(function(c)
+      return { FoldColumn = { fg = c.text2 } }
     end)
   end,
 }

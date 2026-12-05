@@ -32,23 +32,20 @@ return {
     require('render-markdown').setup(opts)
 
     local foxglove = require 'foxglove'
-    local function heading(p)
-      return { fg = p.cyan1, bold = true }
-    end
-    local function strong(p)
-      return { fg = p.text1, bold = true }
-    end
-    foxglove.highlight('@markup.heading', heading)
-    for level = 1, 6 do
-      foxglove.highlight(('@markup.heading.%d.markdown'):format(level), heading)
-    end
-    foxglove.highlight('@markup.strong', strong)
-    foxglove.highlight('@markup.strong.markdown_inline', strong)
-    foxglove.highlight('@markup.italic', function(p)
-      return { fg = p.text1, italic = true }
-    end)
-    foxglove.highlight('@markup.raw.markdown_inline', function(p)
-      return { fg = p.red1, italic = false }
+    foxglove.highlight(function(p)
+      local heading = { fg = p.cyan1, bold = true }
+      local strong = { fg = p.text1, bold = true }
+      local groups = {
+        ['@markup.heading'] = heading,
+        ['@markup.strong'] = strong,
+        ['@markup.strong.markdown_inline'] = strong,
+        ['@markup.italic'] = { fg = p.text1, italic = true },
+        ['@markup.raw.markdown_inline'] = { fg = p.red1, italic = false },
+      }
+      for level = 1, 6 do
+        groups[('@markup.heading.%d.markdown'):format(level)] = heading
+      end
+      return groups
     end)
   end,
 }

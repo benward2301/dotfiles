@@ -328,11 +328,12 @@ return {
       })
     end, { desc = 'search directories' })
 
-    require('foxglove').highlight('FzfLuaTitle', function(p)
-      return { fg = p.base1, bg = p.blue1 }
-    end)
-    require('foxglove').highlight('FzfLuaPreviewTitle', function(p)
-      return { fg = p.base1, bg = p.text1 }
+    require('foxglove').highlight(function(p)
+      return {
+        FzfLuaTitle = { fg = p.base1, bg = p.blue1 },
+        FzfLuaPreviewTitle = { fg = p.base1, bg = p.text1 },
+        FzfLuaDirPart = { fg = p.subtext0 },
+      }
     end)
 
     vim.api.nvim_create_autocmd('ColorScheme', {

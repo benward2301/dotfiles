@@ -124,15 +124,12 @@ return {
 
     vim.keymap.set('n', '<leader>d', ':DiffviewOpen<CR>')
 
-    local hl = require('foxglove').highlight
-    hl('DiffviewDiffDelete', function(p)
-      return { bg = p.red4 }
-    end)
-    hl('DiffviewDiffChange', function(p)
-      return { bg = p.green4 }
-    end)
-    hl('DiffviewDiffTextInline', function(p)
-      return { bg = p.green3 }
+    require('foxglove').highlight(function(p)
+      return {
+        DiffviewDiffDelete = { bg = p.red4 },
+        DiffviewDiffChange = { bg = p.green4 },
+        DiffviewDiffTextInline = { bg = p.green3 },
+      }
     end)
     vim.opt.fillchars:append { diff = ' ' }
   end,
