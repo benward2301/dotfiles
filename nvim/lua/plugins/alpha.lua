@@ -3,11 +3,11 @@ return {
   dependencies = { 'nvim-tree/nvim-web-devicons' },
   config = function()
 
-    require('foxglove').highlight('AlphaDirPart', function(palette)
-      return { fg = palette.subtext1 }
-    end)
-    require('foxglove').highlight('AlphaHeader', function(palette)
-      return { fg = palette.splash }
+    require('foxglove').highlight(function(palette)
+      return {
+        AlphaDirPart = { fg = palette.subtext0 },
+        AlphaHeader = { fg = palette.splash },
+      }
     end)
 
     local theta = require 'alpha.themes.theta'

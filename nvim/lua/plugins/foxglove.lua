@@ -3,6 +3,7 @@ local xdg_config = os.getenv 'XDG_CONFIG_HOME' or (os.getenv 'HOME' .. '/.config
 return {
   'benward2301/foxglove.nvim',
   lazy = false,
+  dev = true,
   priority = 1000,
   mini = true,
   dependencies = {
@@ -11,14 +12,10 @@ return {
   config = function()
     local foxglove = require 'foxglove'
 
-    foxglove.highlight('PmenuMatch', function(p)
-      return { fg = p.match }
-    end)
-    foxglove.highlight('QuickScopePrimary', function(p)
-      return { sp = p.match, underline = true }
-    end)
-    foxglove.highlight('QuickScopeSecondary', function(p)
-      return { sp = p.match, underdouble = true }
+    foxglove.highlight(function(p)
+      return {
+        PmenuMatch = { fg = p.match },
+      }
     end)
 
     foxglove.setup {

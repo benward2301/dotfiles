@@ -4,14 +4,12 @@ return {
   config = function()
 
     local foxglove = require 'foxglove'
-    foxglove.highlight('TabbyActive', function(p)
-      return { bg = p.base3, fg = p.text1 }
-    end)
-    foxglove.highlight('TabbyInactive', function(p)
-      return { bg = p.base1, fg = p.subtext1 }
-    end)
-    foxglove.highlight('TabbySep', function(p)
-      return { bg = p.base1 }
+    foxglove.highlight(function(p)
+      return {
+        TabbyActive = { bg = p.base3, fg = p.text1 },
+        TabbyInactive = { bg = p.base1, fg = p.subtext1 },
+        TabbySep = { bg = p.base1 },
+      }
     end)
     require('tabby').setup {
       line = function(line)
