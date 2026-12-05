@@ -36,3 +36,11 @@ vim.api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI' }, {
   end,
   desc = 'set mark at latest change',
 })
+
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'markdown',
+  callback = function()
+    vim.opt_local.wrap = false
+  end,
+  desc = 'no wrapping in markdown',
+})

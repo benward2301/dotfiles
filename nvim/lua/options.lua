@@ -31,7 +31,7 @@ vim.o.tabstop = 2
 vim.o.softtabstop = 0
 vim.o.shiftwidth = 0
 vim.o.linebreak = true
-vim.o.wrap= false
+vim.o.wrap = true
 
 vim.o.swapfile = false
 vim.opt.guicursor = 'n:block-blinkwait700-blinkoff400-blinkon250,v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50'
