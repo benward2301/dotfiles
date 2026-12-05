@@ -144,6 +144,7 @@ end
 function M.format_all(picker, records)
   local fields = picker.fields or {}
   if #fields == 0 then return {} end
+  local gap = picker.gap or GAP
 
   local specs = {}
   local forced_none = false
@@ -227,7 +228,7 @@ function M.format_all(picker, records)
         parts[#parts + 1] = disp
       end
     end
-    out[ri] = (table.concat(parts, GAP):gsub('%z' .. GAP, ''):gsub('%z$', ''))
+    out[ri] = (table.concat(parts, gap):gsub('%z' .. gap, ''):gsub('%z$', ''))
   end
   return out
 end

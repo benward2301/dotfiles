@@ -45,6 +45,7 @@ end
 
 return {
   format = "json",
+  gap = " ",
   input = list,
   fields = {
     { expr = function(r) return r.marker end, width = { "fixed", 1 }, color = "white" },
@@ -58,10 +59,9 @@ return {
         { color = "white" },
       },
     },
-    { expr = function(r) return " " .. r.hash end, width = { "fixed", 9 }, color = "yellow" },
-    { expr = function(r) return r.date end, width = { "fixed", 15 }, color = "blue" },
-    { expr = function(r) return r.author end, width = { "fixed", 15 }, color = "green" },
-    { expr = function(r) return r.message end, color = "white" },
+    { expr = function(r) return r.hash end, width = "auto", color = "yellow" },
+    { expr = function(r) return r.message end, width = "none", color = "white" },
+    { expr = function(r) return "<" .. r.author .. ">" end, color = "blue" },
   },
   output = function(r) return r.branch end,
 }
