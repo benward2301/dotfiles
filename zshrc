@@ -4,9 +4,15 @@ command -v mise >/dev/null && eval "$(mise activate zsh)"
 
 if [[ -S "/run/user/$UID/keyring/.ssh" ]]; then
   export SSH_AUTH_SOCK="/run/user/$UID/keyring/.ssh"
-elif [[ -z "$SSH_AUTH_SOCK" || ! -S "$SSH_AUTH_SOCK" ]]; then
-  export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
-  if [[ ! -S "$SSH_AUTH_SOCK" ]] && command -v ssh-agent >/dev/null; then
+elif [[ -S "/run/user/$UID/ssh-agent.socket" ]]; then
+  export SSH_AUTH_SOCK="/run/user/$UID/ssh-agent.socket"
+elif command -v ssh-agent >/dev/null; then
+  if [[ -z "$SSH_AUTH_SOCK" || ! -S "$SSH_AUTH_SOCK" ]]; then
+    export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+  fi
+  ssh-add -l &>/dev/null
+  if (( $? == 2 )); then  # no agent behind the socket (stale or missing)
+    rm -f "$SSH_AUTH_SOCK"
     ssh-agent -a "$SSH_AUTH_SOCK" &>/dev/null
   fi
 fi

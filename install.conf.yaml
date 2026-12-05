@@ -45,6 +45,7 @@
     ~/.claude/scripts:       claude/scripts
 
     ~/.config/autostart/ssh-add.desktop: kde/autostart/ssh-add.desktop
+    ~/.config/environment.d/ssh-agent.conf: systemd/environment.d/ssh-agent.conf
 
 - link:
     ~/.local/bin/:
