@@ -3,8 +3,6 @@
   path = ~/.config/delta/theme
 [log]
   date = relative
-[format]
-  pretty = %C(yellow)%h %C(blue)%<(15,trunc)%ad %C(green)%<(15,trunc)%an %C(reset)%C(white)%s %C(reset)%C(auto)%d%C(reset)
 [core]
   autocrlf = input
   editor = nvim

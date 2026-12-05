@@ -22,7 +22,18 @@ _fzf_ctrl-t() {
 _fzf_git_log() {
   git rev-parse > /dev/null 2>&1 || return
 
-  git log --date=relative --format="%C(yellow)%h %C(blue)%<(15,trunc)%ad %C(green)%<(15,trunc)%an %C(reset)%C(white)%s %C(reset)%C(auto)%d%C(reset)" --color=always "$@" |
+  git log --date=relative --format="%h%x1f%ad%x1f%s%x1f%an%x1f%C(auto)%d%C(reset)" --color=always "$@" |
+  LC_ALL=C.utf8 awk -F '\037' '
+    {
+      h[NR] = $1; d[NR] = $2; s[NR] = $3; a[NR] = $4; r[NR] = $5
+      if (length(h[NR]) > hw) hw = length(h[NR])
+      if (length(d[NR]) > dw) dw = length(d[NR])
+    }
+    END {
+      for (i = 1; i <= NR; i++) {
+        printf "\033[33m%-*s\033[0m \033[32m%-*s\033[0m %s \033[34m<%s>\033[0m%s\n", hw, h[i], dw, d[i], s[i], a[i], r[i]
+      }
+    }' |
   fzf \
     --layout reverse \
     --multi \
