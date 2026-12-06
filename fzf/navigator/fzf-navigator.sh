@@ -58,26 +58,6 @@ __fzf_navigator_tildify() {
   fi
 }
 
-__fzf_navigator_common_parent() {
-  local path1="$1"
-  local path2="$2"
-  local IFS='/'
-  local -a parts1=($path1)
-  local -a parts2=($path2)
-  local common=""
-  local i=0
-  while [[ $i -lt ${#parts1[@]} && $i -lt ${#parts2[@]} ]]; do
-    if [[ "${parts1[$i]}" == "${parts2[$i]}" ]]; then
-      [[ -n "${parts1[$i]}" ]] && common="$common/${parts1[$i]}"
-    else
-      break
-    fi
-    ((i++))
-  done
-  [[ -z "$common" ]] && common="/"
-  echo "$common"
-}
-
 __fzf_navigator_nav_action() {
   local tmpdir="$FZF_NAVIGATOR_TMPDIR"
   if [[ -f "$tmpdir/locked" ]]; then
@@ -279,74 +259,23 @@ __fzf_navigator_prompt() {
     return
   fi
 
-  local common_parent=$(__fzf_navigator_common_parent "$initial_dir" "$current_dir")
-  local is_current_child=false
-  local is_current_parent=false
-  local is_forked=false
-
-  if [[ "$common_parent" == "$initial_dir" ]]; then
-    is_current_child=true
-  elif [[ "$common_parent" == "$current_dir" ]]; then
-    is_current_parent=true
-  else
-    is_forked=true
-  fi
-
-  local subpath=""
-  if $is_current_child; then
-    if [[ "$initial_dir" == "/" ]]; then
-      subpath="${current_dir#/}"
-    else
-      subpath="${current_dir#$initial_dir/}"
-    fi
-  elif $is_current_parent; then
-    subpath="${initial_dir#$current_dir/}"
-  else
-    if [[ "$common_parent" == "/" ]]; then
-      subpath="${current_dir#/}"
-    else
-      subpath="${current_dir#$common_parent/}"
-    fi
-  fi
-
   local cyan_bold=$'\e[1;36m'
-  local magenta_bold=$'\e[1;35m'
+  local yellow_bold=$'\e[1;33m'
   local white_bold=$'\e[1;37m'
-  local grey=$'\e[0;90m'
   local reset=$'\e[0m'
 
-  local display_dir=""
-  local common_parent_color=""
-  local subpath_color=""
-  local separator="/"
-
-  if $is_current_child; then
-    display_dir="$common_parent"
-    subpath="${subpath//\/>}"
-    common_parent_color="$cyan_bold"
-    subpath_color="$white_bold"
-    separator=" ${cyan_bold}>${reset} "
-  elif $is_current_parent; then
-    display_dir="$current_dir"
-    subpath="*"
-    common_parent_color="$cyan_bold"
-    subpath_color="$cyan_bold"
-    separator=""
+  if [[ "$current_dir" == "${initial_dir%/}"/* ]]; then
+    local subpath="${current_dir#${initial_dir%/}/}"
+    printf '%s%s%s %s>%s %s%s%s %s>%s ' \
+      "$cyan_bold" "$(__fzf_navigator_tildify "$initial_dir")" "$reset" \
+      "$cyan_bold" "$reset" \
+      "$white_bold" "$subpath" "$reset" \
+      "$cyan_bold" "$reset"
   else
-    display_dir="$common_parent"
-    common_parent_color="$cyan_bold"
-    subpath_color="$white_bold"
-    separator="${cyan_bold}*${reset} ${cyan_bold}>${reset} "
+    printf '%s%s%s %s>%s ' \
+      "$yellow_bold" "$(__fzf_navigator_tildify "$current_dir")" "$reset" \
+      "$yellow_bold" "$reset"
   fi
-
-  if $is_forked && [[ "$common_parent" == "/" ]]; then
-    separator="${cyan_bold}*${reset} ${cyan_bold}>${reset} "
-  fi
-  printf '%s%s%s%s%s%s%s %s>%s ' \
-    "$common_parent_color" "$(__fzf_navigator_tildify "$display_dir")" "$reset" \
-    "$separator" \
-    "$subpath_color" "$subpath" "$reset" \
-    "$common_parent_color" "$reset"
 }
 
 __fzf_navigator_footer() {
@@ -386,11 +315,16 @@ __fzf_navigator_footer() {
         local line=$(printf "%-18s%s" "$key" "$display_action")
         help_lines+=("$line")
       done
+      while IFS=: read -r cond_action key; do
+        [[ -z "$cond_action" ]] && continue
+        local display_cond=$(echo "$cond_action" | tr '_' ' ' | sed 's|/| / |')
+        help_lines+=("$(printf "%-18s%s" "$key" "$display_cond")")
+      done < <(echo "$bindings_list" | grep "^$action/")
     done
     footer_content=$(IFS=$'\n'; echo "${help_lines[*]}")
   elif [[ -z "${FZF_NAVIGATOR_HIDE_HELP:-}" ]]; then
     local bindings_list=$(bash -c 'source "$FZF_NAVIGATOR_DIR/fzf-navigator.sh"; __fzf_navigator_parse_bindings')
-    local help_key=$(echo "$bindings_list" | grep "^toggle_help:" | cut -d: -f2 | head -n1)
+    local help_key=$(echo "$bindings_list" | grep -E "^(toggle_help|[a-z_]+/toggle_help|toggle_help/[a-z_]+):" | head -n1 | cut -d: -f2-)
     footer_content="$help_key for help"
   fi
 
@@ -421,27 +355,8 @@ __fzf_navigator_info() {
   fi
 
   local initial_ref=""
-  if [[ "$current_dir" != "$initial_dir" ]]; then
-    if [[ "$initial_dir" == "$current_dir"/* ]] || [[ "$current_dir" == "/" && "$initial_dir" == /* ]]; then
-      local rel_path
-      if [[ "$current_dir" == "/" ]]; then
-        rel_path="${initial_dir#/}"
-      else
-        rel_path="${initial_dir#$current_dir/}"
-      fi
-      initial_ref="*/$rel_path"
-    elif [[ "$current_dir" == "$initial_dir"/* ]] || [[ "$initial_dir" == "/" && "$current_dir" != "/" ]]; then
-      :
-    else
-      local common=$(__fzf_navigator_common_parent "$initial_dir" "$current_dir")
-      local rel_path
-      if [[ "$common" == "/" ]]; then
-        rel_path="${initial_dir#/}"
-      else
-        rel_path="${initial_dir#$common/}"
-      fi
-      initial_ref="*/$rel_path"
-    fi
+  if [[ "$current_dir" != "$initial_dir" && "$current_dir" != "${initial_dir%/}"/* ]]; then
+    initial_ref="[cwd: $(__fzf_navigator_tildify "$initial_dir")]"
   fi
 
   local parts=()
@@ -757,6 +672,14 @@ __fzf_navigator_transform_open_and_exit() {
   fi
 }
 
+__fzf_navigator_is_valid_binding_action() {
+  local valid_actions=" open open_and_exit exit insert_selection copy_selection cancel go_to_parent go_back go_forward go_to_session_start go_home go_to_root toggle_locked toggle_hidden_files toggle_ignored_files toggle_file_details toggle_recent_first reload toggle_help "
+  local dir_action="${1%%/*}" file_action="${1#*/}"
+  [[ "$file_action" != */* ]] &&
+    [[ -n "$dir_action" && "$valid_actions" == *" $dir_action "* ]] &&
+    [[ -n "$file_action" && "$valid_actions" == *" $file_action "* ]]
+}
+
 __fzf_navigator_parse_bindings() {
   # Store bindings as newline-delimited "action:key" pairs
   local bindings="open:space
@@ -779,8 +702,6 @@ toggle_recent_first:ctrl-r
 reload:alt-r
 toggle_help:?"
 
-  local valid_actions="open open_and_exit exit insert_selection copy_selection cancel go_to_parent go_back go_forward go_to_session_start go_home go_to_root toggle_locked toggle_hidden_files toggle_ignored_files toggle_file_details toggle_recent_first reload toggle_help"
-
   if [[ -n "${FZF_NAVIGATOR_BINDINGS:-}" ]]; then
     # Collect actions that have user-specified bindings
     local user_actions=""
@@ -792,7 +713,8 @@ toggle_help:?"
       user_binding="${user_binding%"${user_binding##*[![:space:]]}"}"
       [[ -z "$user_binding" ]] && continue
       local action="${user_binding#*:}"
-      user_actions="${user_actions}${action}"$'\n'
+      __fzf_navigator_is_valid_binding_action "$action" || continue
+      user_actions="${user_actions}${action%%/*}"$'\n'"${action#*/}"$'\n'
     done
     IFS="$saved_ifs"
 
@@ -820,15 +742,8 @@ toggle_help:?"
       local key="${user_binding%%:*}"
       local new_action="${user_binding#*:}"
 
-      # Validate action exists
-      local action_valid=false
-      for valid in $valid_actions; do
-        if [[ "$valid" == "$new_action" ]]; then
-          action_valid=true
-          break
-        fi
-      done
-      $action_valid || continue
+      __fzf_navigator_is_valid_binding_action "$new_action" || continue
+      [[ "${new_action%%/*}" == "${new_action#*/}" ]] && new_action="${new_action%%/*}"
 
       # Remove this key from other actions, add new binding
       new_bindings=""
@@ -846,6 +761,66 @@ toggle_help:?"
   while IFS= read -r line; do
     [[ -n "$line" ]] && printf '%s\n' "$line"
   done <<< "$bindings"
+}
+
+__fzf_navigator_action_str() {
+  local src='source "$FZF_NAVIGATOR_DIR/fzf-navigator.sh"'
+  case "$1" in
+    open)                 echo "transform(printf '%s\\n' {+} | bash -c '$src; __fzf_navigator_transform_open')" ;;
+    open_and_exit)        echo "transform(printf '%s\\n' {+} | bash -c '$src; __fzf_navigator_transform_open_and_exit')" ;;
+    go_to_parent)         echo "transform(bash -c '$src; __fzf_navigator_transform_parent')" ;;
+    go_back)              echo "transform(bash -c '$src; __fzf_navigator_transform_back')" ;;
+    go_forward)           echo "transform(bash -c '$src; __fzf_navigator_transform_forward')" ;;
+    go_to_session_start)  echo "transform(bash -c '$src; __fzf_navigator_transform_session_start')" ;;
+    go_home)              echo "transform(bash -c '$src; __fzf_navigator_transform_go_home')" ;;
+    go_to_root)           echo "transform(bash -c '$src; __fzf_navigator_transform_go_to_root')" ;;
+    toggle_locked)        echo "transform(bash -c '$src; __fzf_navigator_transform_toggle_locked')" ;;
+    toggle_hidden_files)  echo "transform(bash -c '$src; __fzf_navigator_transform_toggle_hidden')" ;;
+    toggle_ignored_files) echo "transform(bash -c '$src; __fzf_navigator_transform_toggle_ignored')" ;;
+    toggle_file_details)  echo "transform(bash -c '$src; __fzf_navigator_transform_toggle_details')" ;;
+    toggle_recent_first)  echo "transform(bash -c '$src; __fzf_navigator_transform_toggle_recent_first')" ;;
+    reload)               echo "reload-sync(bash -c '$src; __fzf_navigator_reload')+refresh-preview" ;;
+    cancel)               echo "transform(bash -c '$src; __fzf_navigator_transform_cancel')" ;;
+    copy_selection)       echo "become(echo //copy; cat {+f})" ;;
+    insert_selection)     echo "become(echo //insert; cat {+f})" ;;
+    exit)                 echo "become(echo //exit)" ;;
+    toggle_help)          echo "transform-footer(bash -c '$src; __fzf_navigator_toggle_help')" ;;
+  esac
+}
+
+__fzf_navigator_toggle_help() {
+  local tmpdir="$FZF_NAVIGATOR_TMPDIR"
+  if [[ -f "$tmpdir/show_help" ]]; then
+    rm "$tmpdir/show_help"
+  else
+    touch "$tmpdir/show_help"
+  fi
+  __fzf_navigator_footer
+}
+
+__fzf_navigator_transform_conditional() {
+  local dir_action="$1" file_action="$2" line="$3"
+  local action="$dir_action"
+  if [[ -n "$line" ]]; then
+    local current_dir=$(cat "$FZF_NAVIGATOR_TMPDIR/lock_current_dir")
+    local filename=$(__fzf_navigator_extract_filename "$line")
+    if [[ -n "$filename" && ! -d "${current_dir%/}/$filename" ]]; then
+      action="$file_action"
+    fi
+  fi
+  __fzf_navigator_action_str "$action"
+}
+
+__fzf_navigator_bind_args() {
+  local src='source "$FZF_NAVIGATOR_DIR/fzf-navigator.sh"'
+  local action key
+  while IFS=: read -r action key; do
+    if [[ "$action" == */* ]]; then
+      printf '%s\n' "${key}:transform(bash -c '$src; __fzf_navigator_transform_conditional \"\$@\"' _ ${action%%/*} ${action#*/} {})"
+    else
+      printf '%s\n' "${key}:$(__fzf_navigator_action_str "$action")"
+    fi
+  done < <(__fzf_navigator_parse_bindings)
 }
 
 __fzf_navigator_save_state() {
@@ -971,84 +946,10 @@ __fzf_navigator() {
 
   local preview_cmd="bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_preview \"\$1\"' _ {}"
   local fzf_bindings=()
-  local help_key=""
-  local bind_str=""
-
-  while IFS=: read -r action key; do
-    bind_str=""
-    case "$action" in
-      open)
-        bind_str="${key}:transform(printf '%s\\n' {+} | bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_open')"
-        ;;
-      open_and_exit)
-        bind_str="${key}:transform(printf '%s\\n' {+} | bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_open_and_exit')"
-        ;;
-      go_to_parent)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_parent')"
-        ;;
-      go_back)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_back')"
-        ;;
-      go_forward)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_forward')"
-        ;;
-      go_to_session_start)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_session_start')"
-        ;;
-      go_home)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_go_home')"
-        ;;
-      go_to_root)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_go_to_root')"
-        ;;
-      toggle_locked)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_toggle_locked')"
-        ;;
-      toggle_hidden_files)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_toggle_hidden')"
-        ;;
-      toggle_ignored_files)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_toggle_ignored')"
-        ;;
-      toggle_file_details)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_toggle_details')"
-        ;;
-      toggle_recent_first)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_toggle_recent_first')"
-        ;;
-      reload)
-        bind_str="${key}:reload-sync(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_reload')+refresh-preview"
-        ;;
-      cancel)
-        bind_str="${key}:transform(bash -c 'source \"\$FZF_NAVIGATOR_DIR/fzf-navigator.sh\"; __fzf_navigator_transform_cancel')"
-        ;;
-      copy_selection)
-        bind_str="${key}:become(echo //copy; cat {+f})"
-        ;;
-      insert_selection)
-        bind_str="${key}:become(echo //insert; cat {+f})"
-        ;;
-      exit)
-        bind_str="${key}:become(echo //exit)"
-        ;;
-      toggle_help)
-        help_key="${key}"
-        ;;
-    esac
-    [[ -n "$bind_str" ]] && fzf_bindings+=("--bind" "$bind_str")
-  done < <(bash -c 'source "$FZF_NAVIGATOR_DIR/fzf-navigator.sh"; __fzf_navigator_parse_bindings')
-
-  local help_binding=""
-  if [[ -n "$help_key" ]]; then
-    help_binding="${help_key}"':transform-footer:
-    if [[ ! -f '"$tmpdir"'/show_help ]]; then
-      touch '"$tmpdir"'/show_help
-    else
-      rm '"$tmpdir"'/show_help
-    fi
-    bash -c '"'"'source "$FZF_NAVIGATOR_DIR/fzf-navigator.sh"; __fzf_navigator_footer'"'"
-    fzf_bindings+=("--bind" "$help_binding")
-  fi
+  local bind_arg
+  while IFS= read -r bind_arg; do
+    [[ -n "$bind_arg" ]] && fzf_bindings+=("--bind" "$bind_arg")
+  done < <(bash -c 'source "$FZF_NAVIGATOR_DIR/fzf-navigator.sh"; __fzf_navigator_bind_args')
 
   local initial_footer=$(bash -c 'source "$FZF_NAVIGATOR_DIR/fzf-navigator.sh"; __fzf_navigator_footer')
   local fzf_custom_opts=()
