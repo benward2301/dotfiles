@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+dir="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
+mkdir -p "$dir"
+
+generators=(
+  "gh          | gh completion -s zsh"
+  "mise        | mise completion zsh"
+  "wezterm     | wezterm shell-completion --shell zsh"
+  "bat         | bat --completion zsh"
+  "delta       | delta --generate-completion zsh"
+  "fd          | fd --gen-completions zsh"
+  "starship    | starship completions zsh"
+  "yq          | yq completion zsh"
+  "glow        | glow completion zsh"
+  "just        | just --completions zsh"
+  "sheldon     | sheldon completions --shell zsh"
+  "uv          | uv generate-shell-completion zsh"
+  "uvx         | uvx --generate-shell-completion zsh"
+  "tree-sitter | tree-sitter complete --shell zsh"
+  "sd          | cat \"\$(mise where sd)\"/*/completions/_sd"
+)
+
+added=0
+for entry in "${generators[@]}"; do
+  tool=$(sed 's/ *|.*//' <<<"$entry")
+  cmd=$(sed 's/^[^|]*| *//' <<<"$entry")
+  dest="$dir/_$tool"
+
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "  skipped $tool: not installed"
+    continue
+  fi
+
+  if ! out=$(eval "$cmd" 2>/dev/null </dev/null) || [[ "$out" != "#compdef"* ]]; then
+    echo "  failed $tool: '$cmd' did not print a zsh completion" >&2
+    continue
+  fi
+
+  if [[ -f "$dest" ]] && [[ "$(cat "$dest")" == "$out" ]]; then
+    continue
+  fi
+  [[ -f "$dest" ]] || added=1
+  printf '%s\n' "$out" >"$dest.tmp"
+  mv "$dest.tmp" "$dest"
+  echo "  wrote $dest"
+done
+
+if ((added)); then
+  rm -f "${ZDOTDIR:-$HOME}"/.zcompdump*
+fi

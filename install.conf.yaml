@@ -81,6 +81,14 @@
         echo "  skipped: mise not installed"
       fi
 
+  - description: Generate zsh completions
+    command: |
+      if command -v mise >/dev/null 2>&1; then
+        mise run gen-completions
+      else
+        echo "  skipped: mise not installed"
+      fi
+
   - description: Compile the wezterm terminfo entry
     command: |
       if ! command -v tic >/dev/null 2>&1; then
