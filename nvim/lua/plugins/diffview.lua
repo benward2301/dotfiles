@@ -99,10 +99,10 @@ return {
         },
       },
       view = {
-        default = { layout = 'diff1_inline' },
+        default = { layout = 'diff2_horizontal' },
         inline = { fold_unchanged = true, deletion_highlight = 'full_width' },
         cycle_layouts = {
-          default = { 'diff1_inline', 'diff2_horizontal' },
+          default = { 'diff2_horizontal', 'diff1_inline' },
         },
       },
       keymaps = {
