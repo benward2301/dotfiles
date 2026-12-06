@@ -25,7 +25,7 @@ HISTSIZE=10000
 SAVEHIST=10000
 HISTFILE=~/.zsh_history
 
-fpath=("${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions" $fpath)
+fpath=("${XDG_DATA_HOME:-$HOME/.local/share}/zsh/generated-completions" $fpath)
 autoload -Uz compinit && compinit
 autoload bashcompinit && bashcompinit
 

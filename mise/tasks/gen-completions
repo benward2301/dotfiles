@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-dir="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
+dir="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/generated-completions"
 mkdir -p "$dir"
 
 generators=(
@@ -19,10 +19,15 @@ generators=(
   "uv          | uv generate-shell-completion zsh"
   "uvx         | uvx --generate-shell-completion zsh"
   "tree-sitter | tree-sitter complete --shell zsh"
-  "sd          | cat \"\$(mise where sd)\"/*/completions/_sd"
+  "sd          | d=\$(mise where sd 2>/dev/null) || exit 0; f=(\"\$d\"/*/completions/_sd); [[ -f \$f ]] || exit 0; cat \"\$f\""
 )
 
-added=0
+err=$(mktemp)
+trap 'rm -f "$err"' EXIT
+
+keep=" "
+changed=0
+failed=0
 for entry in "${generators[@]}"; do
   tool=$(sed 's/ *|.*//' <<<"$entry")
   cmd=$(sed 's/^[^|]*| *//' <<<"$entry")
@@ -33,20 +38,48 @@ for entry in "${generators[@]}"; do
     continue
   fi
 
-  if ! out=$(eval "$cmd" 2>/dev/null </dev/null) || [[ "$out" != "#compdef"* ]]; then
+  if ! out=$(eval "$cmd" 2>"$err" </dev/null); then
+    echo "  failed $tool: '$cmd' exited non-zero" >&2
+    sed 's/^/    /' "$err" >&2
+    [[ -f "$dest" ]] && keep+="$tool "
+    failed=1
+    continue
+  fi
+  if [[ -z "$out" ]]; then
+    echo "  skipped $tool: no completion available"
+    continue
+  fi
+  if [[ "$out" != "#compdef"* ]]; then
     echo "  failed $tool: '$cmd' did not print a zsh completion" >&2
+    sed 's/^/    /' "$err" >&2
+    [[ -f "$dest" ]] && keep+="$tool "
+    failed=1
     continue
   fi
 
+  keep+="$tool "
   if [[ -f "$dest" ]] && [[ "$(cat "$dest")" == "$out" ]]; then
     continue
   fi
-  [[ -f "$dest" ]] || added=1
+  changed=1
   printf '%s\n' "$out" >"$dest.tmp"
   mv "$dest.tmp" "$dest"
   echo "  wrote $dest"
 done
 
-if ((added)); then
+for f in "$dir"/_*; do
+  [[ -e "$f" ]] || continue
+  if [[ "$keep" != *" ${f##*/_} "* ]]; then
+    rm -f "$f"
+    changed=1
+    echo "  removed $f"
+  fi
+done
+
+# compinit only rebuilds its dump when the number of files changes, so a
+# swap or a changed #compdef line would leave it stale.
+if ((changed)); then
   rm -f "${ZDOTDIR:-$HOME}"/.zcompdump*
 fi
+
+exit "$failed"
