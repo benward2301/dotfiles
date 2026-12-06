@@ -19,7 +19,11 @@ return {
         'n',
         'q',
         function()
-          vim.cmd 'DiffviewClose'
+          if #vim.api.nvim_list_tabpages() > 1 then
+            vim.cmd 'tabclose'
+          else
+            vim.cmd 'qall'
+          end
         end,
         { desc = 'Close Diffview' },
       },
