@@ -41,6 +41,7 @@ _fzf_git_log() {
     --no-sort \
     --height=-2 \
     --bind "ctrl-o:transform:[[ \$(cat {+f} | wc -l) -eq 1 ]] && hash=\$(grep -o '[a-f0-9]\\{7,\\}' <<< {} | head -n 1) && echo \"become:nvim -c 'lua vim.g.diffview_replace_tab = true' -c \\\"DiffviewOpen \$hash^!\\\" > /dev/tty\"" \
+    --bind 'ctrl-x:execute([[ $(cat {+f} | wc -l) -eq 1 ]] && hash=$(grep -o "[a-f0-9]\{7,\}" <<< {} | head -n 1) && nvim -c "lua vim.g.diffview_replace_tab = true" -c "DiffviewOpen ${hash}^!" < /dev/tty > /dev/tty)' \
     --bind "ctrl-y:execute-silent(cat {+f} | while IFS= read -r line; do grep -o '[a-f0-9]\{7,\}' <<< \"\$line\" | head -n 1; done | tr '\n' ' ' | sd ' $' '' | tee >($FZF_DIR/lib/recents-add.sh git_log) | ucopy)+abort" \
     --prompt '󰄾 ' \
     --bind 'space:put( )' \
