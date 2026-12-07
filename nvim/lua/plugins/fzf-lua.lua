@@ -156,6 +156,7 @@ return {
           ['ctrl-y'] = copy_path_action,
           ['ctrl-x'] = fzf.actions.file_split,
           ['ctrl-v'] = fzf.actions.file_vsplit,
+          ['ctrl-t'] = fzf.actions.file_tabedit,
           ['ctrl-q'] = false,
           ['alt-i'] = { fn = fzf.actions.toggle_ignore, reuse = true, header = false },
           ['alt-r'] = { fn = function() end, reload = true, header = false },
