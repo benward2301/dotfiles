@@ -85,6 +85,9 @@ map('n', '<S-backspace>', '"_D', { desc = 'null delete to end of line' })
 map('x', '<S-backspace>', '"_D', { desc = 'null delete to end of line' })
 map('n', '<leader><S-backspace>', 'gg0vG$"_d', { desc = 'null delete all' })
 
+map('n', '<C-A-h>', 'zH')
+map('n', '<C-A-l>', 'zL')
+
 local function escape_path(path)
   return vim.fn.fnameescape(path)
 end
