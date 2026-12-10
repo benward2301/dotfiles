@@ -7,6 +7,7 @@ return {
       fps = 60,
       level = 2,
       max_width = 50,
+      max_height = 5,
       minimum_width = 1,
       render = 'minimal',
       stages = 'fade',
