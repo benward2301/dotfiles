@@ -511,12 +511,28 @@ config.keys = {
 }
 
 local function open_nvim_with_scrollback(window, pane)
-  local text = pane:get_text_from_region(0, 0, 99999, 99999)
-  text = text:gsub("\n[^\n]*$", "")
+  local dims = pane:get_dimensions()
+  local text = pane:get_lines_as_text(dims.scrollback_rows)
+  if not text:find("\n$") then
+    text = text .. "\n"
+  end
+  local lines = {}
+  for line in text:gmatch("([^\n]*)\n") do
+    table.insert(lines, line)
+  end
+
+  -- buffer line shown at the top of the pane; used to restore the same view in nvim
+  local topline = math.max(1, #lines - dims.viewport_rows + 1)
+
+  -- drop the empty rows below the prompt
+  while #lines > 1 and lines[#lines]:match("^%s*$") do
+    table.remove(lines)
+  end
+  topline = math.min(topline, #lines)
 
   local name = string.format("/tmp/scrollback-%08x", math.random(0, 0xFFFFFFFF))
   local f = io.open(name, "w+")
-  f:write(text)
+  f:write(table.concat(lines, "\n") .. "\n")
   f:flush()
   f:close()
 
@@ -544,7 +560,10 @@ local function open_nvim_with_scrollback(window, pane)
       "set laststatus=0 noruler",
       "-c",
       "set signcolumn=no",
-      "+$",
+      "-c",
+      "setlocal scrolloff=0",
+      "-c",
+      string.format("call winrestview({'topline': %d, 'lnum': max([1, line('$') - 2])})", topline),
       name,
     },
   })
