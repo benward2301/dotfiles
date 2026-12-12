@@ -1,5 +1,3 @@
-export EDITOR=nvim
-
 command -v mise >/dev/null && eval "$(mise activate zsh)"
 
 if [[ -S "/run/user/$UID/keyring/.ssh" ]]; then
@@ -33,10 +31,8 @@ zstyle ':completion:*' auto-description 'specify: %d'
 zstyle ':completion:*' completer _expand _complete _correct _approximate
 zstyle ':completion:*' format 'Completing %d'
 zstyle ':completion:*' group-name ''
-zstyle ':completion:*' menu select=2
 command -v dircolors >/dev/null && eval "$(dircolors -b)"
 zstyle ':completion:*:default' list-colors ${(s.:.)LS_COLORS}
-zstyle ':completion:*' list-colors ''
 zstyle ':completion:*' list-prompt %SAt %p: Hit TAB for more, or the character to insert%s
 zstyle ':completion:*' matcher-list '' 'm:{a-z}={A-Z}' 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=* l:|=*'
 zstyle ':completion:*' menu select=long
@@ -55,9 +51,7 @@ if [ -f ~/.zsh_aliases ]; then
   . ~/.zsh_aliases
 fi
 
-if [[ -n "${WEZTERM_EXECUTABLE_DIR-}" && ":$PATH:" != *":$WEZTERM_EXECUTABLE_DIR:"* ]]; then
-  export PATH="$PATH:$WEZTERM_EXECUTABLE_DIR"
-fi
+[[ -n "${WEZTERM_EXECUTABLE_DIR-}" ]] && path+=("$WEZTERM_EXECUTABLE_DIR")
 
 if [[ -n "${WEZTERM_PANE-}" && -f "${XDG_CONFIG_HOME:-$HOME/.config}/wezterm/rc.sh" ]]; then
   source "${XDG_CONFIG_HOME:-$HOME/.config}/wezterm/rc.sh"
@@ -69,3 +63,4 @@ done
 
 command -v starship >/dev/null && eval "$(starship init zsh)"
 
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

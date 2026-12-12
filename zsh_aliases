@@ -1,5 +1,5 @@
-alias g='cd $(git rev-parse --show-toplevel)'
-alias gw='cd $(git worktree list | head -1 | cut -d" " -f1)'
+alias g='cd "$(git rev-parse --show-toplevel)"'
+alias gw='cd "$(git worktree list --porcelain | head -1 | cut -d" " -f2-)"'
 alias gs='git status'
 alias gr='git reset'
 alias grr='git reset --hard origin/$(git branch --show-current)'
