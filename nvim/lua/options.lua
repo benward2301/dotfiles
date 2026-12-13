@@ -25,6 +25,11 @@ vim.o.sidescroll = 1
 vim.o.sidescrolloff = 8
 vim.o.confirm = true
 
+vim.o.foldcolumn = '0'
+vim.o.foldlevel = 99
+vim.o.foldlevelstart = 99
+vim.o.foldenable = true
+
 vim.o.autoindent = true
 vim.o.expandtab = true
 vim.o.tabstop = 2
