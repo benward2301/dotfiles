@@ -20,6 +20,13 @@ OPENER='if [[ $FZF_SELECT_COUNT -eq 0 ]]; then
 
 trap '' INT
 
+T=$(mktemp -d "${TMPDIR:-/tmp}/frg.XXXXXX")
+trap 'rm -rf "$T"' EXIT
+FLAGS="\$(cat '$T/h' '$T/i' 2>/dev/null)"
+TOGGLE_H="[ -f '$T/h' ] && rm -f '$T/h' || echo --hidden > '$T/h'"
+TOGGLE_I="[ -f '$T/i' ] && rm -f '$T/i' || echo --no-ignore > '$T/i'"
+INFO="s=; [ -f '$T/h' ] && s=H; [ -f '$T/i' ] && s=\"\$s\"I; if [ -n \"\$s\" ]; then echo \"\$FZF_INFO \$s\"; else echo \"\$FZF_INFO\"; fi"
+
 frg_shquote() {
   local out="" arg
   for arg in "$@"; do
@@ -33,9 +40,8 @@ rg --quiet "$@" 2>/dev/null
 exit_code=$?
 
 if [[ $exit_code -eq 2 ]]; then
-  RG_CMD="rg --line-number --color=always --smart-case$(frg_shquote "$@")"
+  RG_CMD="rg --line-number --color=always --smart-case $FLAGS$(frg_shquote "$@")"
   RELOAD="reload:q={q}; { if [[ \"\$q\" == *\" -- \"* ]]; then setopt shwordsplit noglob 2>/dev/null || set -f; $RG_CMD \${q#* -- } -e \"\${q%% -- *}\" 2>&1 || :; else $RG_CMD -e \"\$q\" 2>&1 || :; fi; } | \"\$FZF_DIR/lib/add-rg-icons.lua\""
-  NO_IGNORE='q=$FZF_QUERY; if [[ "$q" == *--no-ignore* ]]; then echo nop; elif [[ "$q" == *" -- "* ]]; then echo "end-of-line+put( --no-ignore)"; else echo "end-of-line+put( -- --no-ignore)"; fi'
 
   raw_output=$(FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --bind 'space:put( )' --prompt='󰄾 '" \
   fzf --disabled \
@@ -44,7 +50,9 @@ if [[ $exit_code -eq 2 ]]; then
       --multi \
       --bind "start:$RELOAD" --bind "change:$RELOAD" \
       --bind "alt-r:$RELOAD" \
-      --bind "alt-i:transform:$NO_IGNORE" \
+      --bind "alt-h:execute-silent($TOGGLE_H)+$RELOAD" \
+      --bind "alt-i:execute-silent($TOGGLE_I)+$RELOAD" \
+      --info-command="$INFO" \
       --bind "ctrl-o:become:$OPENER" \
       --bind "ctrl-x:execute:$OPENER" --bind "ctrl-x:+$RELOAD" \
       --bind "ctrl-y:execute-silent(printf '%s\n' {+} | awk -F: -v pwd=\"\$PWD\" 'NR>1{printf \"\\n\"} {sub(/^[^ ]* /, \"\"); printf \"%s/%s:%s\", pwd, \$1, \$2}' | sd '\n' ' ' | tee >($FZF_DIR/lib/recents-add.sh ripgrep) | ucopy)+abort" \
@@ -55,7 +63,7 @@ if [[ $exit_code -eq 2 ]]; then
   [[ -z "$raw_output" ]] && exit
   printf '%s\n' "$raw_output" | awk -F: '{sub(/^[^ ]* /, ""); k=$1":"$2; if (!seen[k]++) print k}'
 else
-  RG_STATIC="rg --line-number --color=always --smart-case$(frg_shquote "$@") | \"$ICONS\""
+  RG_STATIC="rg --line-number --color=always --smart-case $FLAGS$(frg_shquote "$@") | \"$ICONS\""
   rg --line-number --color=always --smart-case "$@" | "$ICONS" |
   FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --bind 'space:put( )' --prompt='󰄾 '" \
   fzf \
@@ -63,6 +71,9 @@ else
       --height=-2 \
       --multi \
       --bind "alt-r:reload($RG_STATIC)" \
+      --bind "alt-h:execute-silent($TOGGLE_H)+reload($RG_STATIC)" \
+      --bind "alt-i:execute-silent($TOGGLE_I)+reload($RG_STATIC)" \
+      --info-command="$INFO" \
       --bind "ctrl-o:become:$OPENER" \
       --bind "ctrl-x:execute:$OPENER" \
       --bind "ctrl-y:execute-silent(printf '%s\n' {+} | awk -F: -v pwd=\"\$PWD\" 'NR>1{printf \"\\n\"} {sub(/^[^ ]* /, \"\"); printf \"%s/%s:%s\", pwd, \$1, \$2}' | tee >($FZF_DIR/lib/recents-add.sh ripgrep) | ucopy)+abort" \

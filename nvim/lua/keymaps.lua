@@ -223,7 +223,7 @@ for _, dir in ipairs { 'h', 'j', 'k', 'l' } do
   map('n', '<A-' .. dir .. '>', function()
     wrap_move(dir)
   end, { desc = 'focus window ' .. dir })
-  map({ 'i', 't' }, '<A-' .. dir .. '>', function()
+  map({ 'i' }, '<A-' .. dir .. '>', function()
     wrap_move(dir)
     vim.api.nvim_input '<esc>'
   end)
