@@ -31,6 +31,24 @@ return {
       ['<S-Tab>'] = { 'select_prev', 'fallback' },
       ['<C-k>'] = { 'select_prev', 'fallback' },
       ['<C-j>'] = { 'select_next', 'fallback' },
+      ['<A-a>'] = {
+        function()
+          local list = require('blink.cmp.completion.list')
+          if not list.can_select() then return end
+          vim.schedule(function() list.select(1) end)
+          return true
+        end,
+        'fallback',
+      },
+      ['<A-e>'] = {
+        function()
+          local list = require('blink.cmp.completion.list')
+          if not list.can_select() then return end
+          vim.schedule(function() list.select(-1) end)
+          return true
+        end,
+        'fallback',
+      },
     },
 
     cmdline = {
