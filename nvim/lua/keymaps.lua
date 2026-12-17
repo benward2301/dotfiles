@@ -31,7 +31,7 @@ map({ 'n', 'v' }, 'Q', function()
   if #vim.api.nvim_list_tabpages() > 1 then vim.cmd('tabclose') else vim.cmd('qa') end
 end, { desc = 'close tab' })
 map({ 'n', 'v' }, '<C-A-q>', '<cmd>cquit!<CR>', { desc = 'quit all and non-zero exit' })
-map({ 'n', 'v' }, '<C-q>', 'q', { desc = 'record macro' })
+map({ 'n', 'v' }, '<leader>q', 'q', { desc = 'record macro' })
 map({ 'n', 'i' }, '<C-s>', '<esc>:wq<CR>', { desc = 'write and quit' })
 
 map({ 'n', 'v' }, '^', '0')
