@@ -60,6 +60,7 @@ return {
       },
     },
     { expr = function(r) return r.hash end, width = "auto", color = "yellow" },
+    { expr = function(r) return r.date end, width = "auto", color = "green" },
     { expr = function(r) return r.message end, width = "none", color = "white" },
     { expr = function(r) return "<" .. r.author .. ">" end, color = "blue" },
   },
