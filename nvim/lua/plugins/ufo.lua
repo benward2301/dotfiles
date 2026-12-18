@@ -4,8 +4,8 @@ return {
   event = 'VeryLazy',
   config = function()
     require('ufo').setup {
-      provider_selector = function()
-        if vim.t.diffview_view_initialized then
+      provider_selector = function(_, filetype)
+        if vim.t.diffview_view_initialized or filetype == 'org' then
           return ''
         end
         return { 'treesitter', 'indent' }

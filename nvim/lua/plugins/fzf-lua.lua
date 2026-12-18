@@ -259,10 +259,6 @@ return {
       if ui_opts.prompt and ui_opts.prompt ~= '' then
         opts.prompt = ui_opts.prompt:gsub('[%s:]+$', '') .. ' > '
       end
-      if ui_opts.kind == 'overseer_template' then
-        opts.prompt = '> '
-        opts.winopts.title = ' Tasks '
-      end
       return opts
     end)
 

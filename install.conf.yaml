@@ -46,6 +46,8 @@
 
     ~/.config/autostart/ssh-add.desktop: kde/autostart/ssh-add.desktop
     ~/.config/environment.d/ssh-agent.conf: systemd/environment.d/ssh-agent.conf
+    ~/.config/systemd/user/org-calendar.service: systemd/user/org-calendar.service
+    ~/.config/systemd/user/org-calendar.timer:   systemd/user/org-calendar.timer
 
 - link:
     ~/.local/bin/:

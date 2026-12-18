@@ -7,7 +7,7 @@ return {
     require('window-picker').setup {
       filter_rules = {
         bo = {
-          filetype = { 'OverseerList', 'Outline', 'neo-tree', 'notify' },
+          filetype = { 'Outline', 'neo-tree', 'notify' },
           buftype = {},
         },
       },

@@ -9,6 +9,7 @@ return {
     spec = {
       { '<leader>t', group = 'toggle' },
       { '<leader>h', group = 'git hunk', mode = { 'n', 'v' } },
+      { '<leader>o', group = 'org' },
     },
   },
   keys = {
