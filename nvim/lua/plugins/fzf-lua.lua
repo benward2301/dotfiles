@@ -36,7 +36,7 @@ return {
         ['ctrl-p'] = 'toggle-up',
         ['ctrl-n'] = 'toggle-down',
         ['ctrl-s'] = 'jump',
-        ['ctrl-q'] = 'toggle-all',
+        ['ctrl-v'] = 'toggle-all',
         ['ctrl-alt-c'] = 'deselect-all',
         ['ctrl-alt-j'] = 'preview-half-page-down',
         ['ctrl-alt-k'] = 'preview-half-page-up',
@@ -139,7 +139,6 @@ return {
       },
       keymap = {
         builtin = {
-          ['ctrl-q'] = false,
           ['ctrl-/'] = 'toggle-preview',
           ['<C-M-j>'] = 'preview-page-down',
           ['<C-M-k>'] = 'preview-page-up',
@@ -157,7 +156,6 @@ return {
           ['ctrl-x'] = fzf.actions.file_split,
           ['ctrl-v'] = fzf.actions.file_vsplit,
           ['ctrl-t'] = fzf.actions.file_tabedit,
-          ['ctrl-q'] = false,
           ['alt-i'] = { fn = fzf.actions.toggle_ignore, reuse = true, header = false },
           ['alt-h'] = { fn = fzf.actions.toggle_hidden, reuse = true, header = false },
           ['alt-f'] = { fn = fzf.actions.toggle_follow, reuse = true, header = false },

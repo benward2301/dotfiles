@@ -11,7 +11,7 @@ export FZF_DEFAULT_OPTS="
   --bind 'ctrl-p:toggle-up' --bind 'ctrl-n:toggle-down'
   --bind 'ctrl-s:jump'
   --bind 'jump-cancel:transform:[[ \$FZF_KEY = esc ]] && echo abort'
-  --bind 'ctrl-q:toggle-all' --bind 'ctrl-alt-c:deselect-all'
+  --bind 'ctrl-v:toggle-all' --bind 'ctrl-alt-c:deselect-all'
   --bind 'ctrl-/:toggle-preview'
   --bind 'alt-;:abort'
   --bind 'ctrl-alt-j:preview-half-page-down' --bind 'ctrl-alt-k:preview-half-page-up'
