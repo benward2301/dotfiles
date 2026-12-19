@@ -611,4 +611,8 @@ table.insert(config.keys, {
   end),
 })
 
+if package.searchpath("local", package.path) then
+  require("local")(config)
+end
+
 return config
