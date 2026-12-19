@@ -7,6 +7,7 @@ return {
       org_agenda_files = '~/org/**/*.org',
       org_default_notes_file = '~/org/inbox.org',
       org_agenda_span = 14,
+      org_log_done = 'note',
       org_todo_keywords = { 'TODO', 'NEXT', '|', 'DONE' },
       org_capture_templates = {
         t = { description = 'Task', template = '* TODO %?\n  %u' },
