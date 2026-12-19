@@ -36,8 +36,8 @@ return {
       dashboard.button('s', '󱎸  Live grep', '<cmd>lua require("fzf-lua").live_grep()<CR>'),
       dashboard.button('d', '  Diff view', '<cmd>lua vim.g.diffview_replace_tab = true<CR><cmd>DiffviewOpen<CR>'),
       dashboard.button('a', '  Agenda', '<cmd>lua require("orgmode").agenda:open_by_key("a")<CR>'),
-      dashboard.button('l', '  Task list', '<cmd>lua require("orgmode").agenda:open_by_key("t")<CR>'),
-      dashboard.button('t', '󰷫  Add task', '<cmd>lua require("orgmode").capture:open_template_by_shortcut("t")<CR>'),
+      dashboard.button('t', '  Task list', '<cmd>lua require("orgmode").agenda:open_by_key("t")<CR>'),
+      dashboard.button('c', '󰷫  Capture task', '<cmd>lua require("orgmode").capture:open_template_by_shortcut("t")<CR>'),
       dashboard.button('q', '󰅚  Quit', '<cmd>q<CR>'),
     }
 
