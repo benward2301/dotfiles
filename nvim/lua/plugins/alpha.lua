@@ -7,12 +7,22 @@ return {
       return {
         AlphaDirPart = { fg = palette.subtext0 },
         AlphaHeader = { fg = palette.splash },
+        AlphaGlint = { fg = palette.dark and palette.text0 or palette.base4 },
+        AlphaAgendaTitle = { fg = palette.text1 },
+        AlphaAgendaTime = { fg = palette.subtext0 },
       }
     end)
 
     local theta = require 'alpha.themes.theta'
     local dashboard = require 'alpha.themes.dashboard'
     local utils = require 'alpha.utils'
+    local width = 60
+
+    local function button(...)
+      local btn = dashboard.button(...)
+      btn.opts.width = width
+      return btn
+    end
 
     theta.file_icons.provider = 'devicons'
     theta.header.val = {
@@ -26,19 +36,19 @@ return {
     theta.buttons.val = {
       { type = 'text', val = 'Quick links', opts = { hl = 'SpecialComment', position = 'center' } },
       { type = 'padding', val = 1 },
-      dashboard.button('i', '  New buffer', '<cmd>enew | startinsert<CR>'),
-      dashboard.button(
+      button('i', '  New buffer', '<cmd>enew | startinsert<CR>'),
+      button(
         'r',
         '  Restore session',
         '<cmd>lua if vim.fn.getcwd() == os.getenv("HOME") then vim.cmd("SessionSearch") else vim.cmd("SessionRestore") end<CR>'
       ),
-      dashboard.button('f', '󰱼  Find files', '<cmd>lua require("fzf-lua").files()<CR>'),
-      dashboard.button('s', '󱎸  Live grep', '<cmd>lua require("fzf-lua").live_grep()<CR>'),
-      dashboard.button('d', '  Diff view', '<cmd>lua vim.g.diffview_replace_tab = true<CR><cmd>DiffviewOpen<CR>'),
-      dashboard.button('a', '  Agenda', '<cmd>lua require("orgmode").agenda:open_by_key("a")<CR>'),
-      dashboard.button('t', '  Task list', '<cmd>lua require("orgmode").agenda:open_by_key("t")<CR>'),
-      dashboard.button('c', '󰷫  Capture task', '<cmd>lua require("orgmode").capture:open_template_by_shortcut("t")<CR>'),
-      dashboard.button('q', '󰅚  Quit', '<cmd>q<CR>'),
+      button('f', '󰱼  Find files', '<cmd>lua require("fzf-lua").files()<CR>'),
+      button('s', '󱎸  Live grep', '<cmd>lua require("fzf-lua").live_grep()<CR>'),
+      button('d', '  Diff view', '<cmd>lua vim.g.diffview_replace_tab = true<CR><cmd>DiffviewOpen<CR>'),
+      button('a', '  Agenda', '<cmd>lua require("orgmode").agenda:open_by_key("a")<CR>'),
+      button('t', '  Task list', '<cmd>lua require("orgmode").agenda:open_by_key("t")<CR>'),
+      button('c', '󰷫  Capture task', '<cmd>lua require("orgmode").capture:open_template_by_shortcut("t")<CR>'),
+      button('q', '󰅚  Quit', '<cmd>q<CR>'),
     }
 
     local function shorten_path(fn)
@@ -102,7 +112,11 @@ return {
       local ico_txt = ico .. '  '
       local fb_hl = {}
       if hl then table.insert(fb_hl, { hl, 0, #ico }) end
-      local btn = dashboard.button(sc, ico_txt .. short_fn, '<cmd>e ' .. vim.fn.fnameescape(fn) .. ' <CR>')
+      local max_fn = width - 3 - vim.fn.strdisplaywidth(ico_txt)
+      while vim.fn.strdisplaywidth(short_fn) > max_fn do
+        short_fn = '..' .. vim.fn.strcharpart(short_fn, 3)
+      end
+      local btn = button(sc, ico_txt .. short_fn, '<cmd>e ' .. vim.fn.fnameescape(fn) .. ' <CR>')
       local fn_start = short_fn:match '.*[/\\]'
       if fn_start then
         table.insert(fb_hl, { 'AlphaDirPart', #ico_txt - 2, #fn_start + #ico_txt })
@@ -128,14 +142,17 @@ return {
 
     local mru_el = theta.config.layout[4].val[3]
     mru_el.val = function()
-      local group = mru_group(vim.fn.getcwd())
-      for _, button in ipairs(group.val) do
-        if #button.val > 50 then
-          button.val = string.sub(button.val, 0, 49) .. '..'
-        end
-      end
-      return { group }
+      return { mru_group(vim.fn.getcwd()) }
     end
+
+    vim.list_extend(theta.config.layout, {
+      { type = 'padding', val = 2 },
+      { type = 'text', val = 'Coming up', opts = { hl = 'SpecialComment', position = 'center' } },
+      { type = 'padding', val = 1 },
+      require('dashboard.agenda').section(width),
+    })
+
+    require('dashboard.glint').setup(theta.header.val)
 
     require('alpha').setup(theta.config)
 

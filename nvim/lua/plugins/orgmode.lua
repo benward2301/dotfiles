@@ -3,6 +3,15 @@ return {
   event = 'VeryLazy',
   ft = { 'org' },
   config = function()
+    require('foxglove').highlight(function(palette)
+      return {
+        ['@org.agenda.day'] = { fg = palette.subtext0 },
+        ['@org.agenda.weekend'] = { fg = palette.subtext0 },
+        ['@org.agenda.today'] = { fg = palette.text0, bold = true },
+        ['@org.agenda.weekend.today'] = { fg = palette.text0, bold = true },
+      }
+    end)
+
     require('orgmode').setup {
       org_agenda_files = '~/org/**/*.org',
       org_default_notes_file = '~/org/inbox.org',
