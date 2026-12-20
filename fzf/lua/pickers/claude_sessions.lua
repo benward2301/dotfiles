@@ -144,7 +144,7 @@ return {
     })))
   end,
   eval = {
-    ["ctrl-r"] = [[cd {this.cwd} 2>/dev/null; TERM_PROGRAM= atch new -z "$(randname)" -- claude --permission-mode auto --resume {this.sessionId}]],
+    ["ctrl-r"] = [[cd {this.cwd} 2>/dev/null; TERM_PROGRAM= atch new -z "$(randname -u)" -- claude --permission-mode auto --resume {this.sessionId}]],
   },
   options = {
     height = "-5",

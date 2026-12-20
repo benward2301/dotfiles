@@ -52,12 +52,12 @@ fi
 alias y='ucopy'
 alias p='upaste'
 
-alias cl='TERM_PROGRAM= atch new -r ctrl_l -z "$(randname)" -- claude --permission-mode auto'
+alias cl='TERM_PROGRAM= atch new -r ctrl_l -z "$(randname -u)" -- claude --permission-mode auto'
 
 function vt() {
   (
     mkdir -p /tmp/nvim
-    file=/tmp/nvim/$(randname)
+    file=/tmp/nvim/$(randname -u)
     if [ -n "$1" ]; then
       file="$file.$1"
     fi
