@@ -59,4 +59,9 @@ return {
     ["ctrl-o"] = [[atch {}]],
     ["ctrl-r"] = [[atch {}]],
   },
+  options = {
+    bind = {
+      [[ctrl-x:execute(n=$(printf '%s' {1} | jq -r '.name // empty'); [ -n "$n" ] && [ "$n" != "$(atch current 2>/dev/null)" ] && atch attach "$n" < /dev/tty > /dev/tty)+reload({reload})]],
+    },
+  },
 }
