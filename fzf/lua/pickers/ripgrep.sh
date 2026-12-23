@@ -23,7 +23,7 @@ trap '' INT
 T=$(mktemp -d "${TMPDIR:-/tmp}/frg.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 FLAGS="\$(cat '$T/h' '$T/i' 2>/dev/null)"
-TOGGLE_H="[ -f '$T/h' ] && rm -f '$T/h' || echo --hidden > '$T/h'"
+TOGGLE_H="[ -f '$T/h' ] && rm -f '$T/h' || echo --hidden --glob=!.git >'$T/h'"
 TOGGLE_I="[ -f '$T/i' ] && rm -f '$T/i' || echo --no-ignore > '$T/i'"
 INFO="s=; [ -f '$T/h' ] && s=H; [ -f '$T/i' ] && s=\"\$s\"I; if [ -n \"\$s\" ]; then echo \"\$FZF_INFO \$s\"; else echo \"\$FZF_INFO\"; fi"
 

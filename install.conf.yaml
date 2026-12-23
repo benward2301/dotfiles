@@ -19,7 +19,6 @@
     ~/.config/fzf:       fzf
     ~/.config/foxglove:  foxglove
     ~/.config/zle:       zle
-    ~/.config/ripgreprc: ripgreprc
 
     ~/.config/starship.toml: starship/starship.toml
     ~/.config/wezterm/rc.sh: wezterm/rc.sh

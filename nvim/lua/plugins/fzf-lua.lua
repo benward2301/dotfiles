@@ -171,7 +171,7 @@ return {
         formatter = 'path.dirname_first',
       },
       grep = {
-        rg_opts = '--column --line-number --no-heading --color=always --smart-case --max-columns=4096 -e',
+        rg_opts = '--column --line-number --no-heading --color=always --smart-case --max-columns=4096 --glob=!.git -e',
         prompt = '󰄾 ',
         keymap = {
           fzf = { ['space'] = 'put( )' },
