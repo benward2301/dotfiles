@@ -1,8 +1,8 @@
 local M = {}
 
 local width = 50
-local span = 3
-local fetch_span = 7
+local span = 7
+local fetch_span = 11
 local grace = 60 * 60
 local cache_path = vim.fn.stdpath 'cache' .. '/dashboard-agenda.json'
 
@@ -35,6 +35,11 @@ local function day(offset, from)
   return os.date('%Y-%m-%d', (from or parse(os.date '%Y-%m-%d')) + (offset or 0) * 86400)
 end
 
+local function clean_label(label)
+  label = vim.trim((label:gsub('┄', ''):gsub('%s+', ' '):gsub(':%s*$', '')))
+  return label ~= '' and label or 'All day'
+end
+
 local function fetch(files)
   local AgendaType = require 'orgmode.agenda.types.agenda'
   local AgendaFilter = require 'orgmode.agenda.filter'
@@ -57,11 +62,14 @@ local function fetch(files)
         }
         if entry.carry and date:is_before(agenda_day.day, 'day') then
           entry.date = date:format '%Y-%m-%d'
-          entry.label = deadline and 'Deadline:' or 'Scheduled:'
+          entry.label = deadline and 'Deadline' or 'Scheduled'
           table.insert(overdue, entry)
         elseif not (deadline and date:is_after(agenda_day.day, 'day')) then
           entry.date = agenda_day.day:format '%Y-%m-%d'
-          entry.label = item.label
+          entry.label = clean_label(item.label)
+          if entry.label == 'All day' or (date:has_time() and not deadline) then
+            entry.hl = 'AlphaAgendaTime'
+          end
           if date:is_none() and date:has_time() and not date.is_date_range_start and not date.is_date_range_end then
             local s = os.date('%H:%M', date.timestamp)
             local e = os.date('%H:%M', date.timestamp_end or (date.timestamp + grace))
@@ -72,8 +80,20 @@ local function fetch(files)
       end
     end
   end
-  table.sort(overdue, function(a, b) return a.date < b.date end)
-  return vim.list_extend(overdue, items)
+  local all = vim.list_extend(overdue, items)
+  local position = {}
+  for i, e in ipairs(all) do
+    position[e] = i
+  end
+  local function rank(e)
+    return e.carry == '@org.agenda.deadline' and 1 or 0
+  end
+  table.sort(all, function(a, b)
+    if a.date ~= b.date then return a.date < b.date end
+    if rank(a) ~= rank(b) then return rank(a) < rank(b) end
+    return position[a] < position[b]
+  end)
+  return all
 end
 
 local function visible()
@@ -103,9 +123,6 @@ local function day_hl(date, is_today)
 end
 
 local function render(shown)
-  if #shown == 0 then
-    return { fit 'Nothing coming up' }, { { { 'Comment', 0, -1 } } }
-  end
   local today = day(0)
   local relative = { [day(-1)] = 'Yesterday', [today] = 'Today', [day(1)] = 'Tomorrow' }
   local label_width, day_width = 0, 0
@@ -128,14 +145,14 @@ local function render(shown)
       end
     end
     prev_day = days[i]
-    line = line .. string.rep(' ', day_width + 1 - vim.fn.strdisplaywidth(line))
+    line = line .. string.rep(' ', day_width + 2 - vim.fn.strdisplaywidth(line))
     local label_start = #line
     line = line .. e.label
     local label_hl = e.carry and e.date < today and e.carry or e.hl
     if label_hl then
       table.insert(line_hl, { label_hl, label_start, #line })
     end
-    line = line .. string.rep(' ', label_width - vim.fn.strdisplaywidth(e.label) + 1)
+    line = line .. string.rep(' ', day_width + label_width + 4 - vim.fn.strdisplaywidth(line))
     local title_start = #line
     line = fit(line .. e.title)
     table.insert(line_hl, { 'AlphaAgendaTitle', title_start, #(line:gsub('%s+$', '')) })
@@ -173,8 +190,13 @@ function M.refresh()
     :finally(vim.schedule_wrap(function() loading = false end))
 end
 
-local function message(text)
-  return { { type = 'text', val = { text }, opts = { hl = 'Comment', position = 'center' } } }
+local function section(body)
+  return {
+    { type = 'padding', val = 2 },
+    { type = 'text', val = 'Coming up', opts = { hl = 'SpecialComment', position = 'center' } },
+    { type = 'padding', val = 1 },
+    body,
+  }
 end
 
 local function covered()
@@ -214,12 +236,15 @@ function M.section(w)
       vim.schedule(M.refresh)
       if not covered() then
         drawn = nil
-        return message 'Loading..'
+        return section { type = 'text', val = { 'Loading..' }, opts = { hl = 'Comment', position = 'center' } }
       end
       local shown = visible()
       drawn = { day(0), shown }
+      if #shown == 0 then
+        return {}
+      end
       local lines, hls = render(shown)
-      return { { type = 'text', val = lines, opts = { hl = hls, position = 'center' } } }
+      return section { type = 'text', val = lines, opts = { hl = hls, position = 'center' } }
     end,
     opts = {},
   }

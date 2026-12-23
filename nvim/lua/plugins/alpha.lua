@@ -145,12 +145,7 @@ return {
       return { mru_group(vim.fn.getcwd()) }
     end
 
-    vim.list_extend(theta.config.layout, {
-      { type = 'padding', val = 2 },
-      { type = 'text', val = 'Coming up', opts = { hl = 'SpecialComment', position = 'center' } },
-      { type = 'padding', val = 1 },
-      require('dashboard.agenda').section(width),
-    })
+    table.insert(theta.config.layout, require('dashboard.agenda').section(width))
 
     require('dashboard.glint').setup(theta.header.val)
 
