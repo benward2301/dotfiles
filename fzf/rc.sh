@@ -1,7 +1,5 @@
 export FZF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fzf"
 
-__fzf_zws=$'\xe2\x80\x8b'  # zero-width space; bytes, so a C locale can parse it
-
 export FZF_DEFAULT_OPTS="
   --style=minimal
   --multi
@@ -40,16 +38,13 @@ export FZF_CTRL_T_OPTS="
   --height=40
   --ansi
   --delimiter='\t' --with-nth=2 --accept-nth=1
-  --info-command='case \"\$FZF_PROMPT\" in *'$__fzf_zws'*) printf \"󰋜 %s\" \"\$FZF_INFO\" ;; *) printf \"%s\" \"\$FZF_INFO\" ;; esac'
+  --info-command='$FZF_DIR/lib/fd-picker.sh f info'
   --bind 'ctrl-o:execute-silent(cut -f1 {f} | $FZF_DIR/lib/recents-add.sh ctrl-t)+become(${EDITOR:-vi} {+1} < /dev/tty > /dev/tty)'
   --bind 'ctrl-x:execute-silent(cut -f1 {f} | $FZF_DIR/lib/recents-add.sh ctrl-t)+execute(${EDITOR:-vi} {+1} < /dev/tty > /dev/tty)'
-  --bind 'alt-i:transform: [[ {fzf:prompt} == *'$__fzf_zws'* ]] \
-      && echo \"reload($FZF_CTRL_T_COMMAND --no-ignore . ~)\" \
-      || echo \"reload($FZF_CTRL_T_COMMAND --no-ignore)\"'
-  --bind 'ctrl-t:reload($FZF_CTRL_T_COMMAND . ~)+change-prompt(> '$__fzf_zws')'
-  --bind 'alt-r:transform: [[ {fzf:prompt} == *'$__fzf_zws'* ]] \
-      && echo \"reload($FZF_CTRL_T_COMMAND . ~)\" \
-      || echo \"reload($FZF_CTRL_T_COMMAND)\"'
+  --bind 'alt-h:transform($FZF_DIR/lib/fd-picker.sh f hidden)'
+  --bind 'alt-i:transform($FZF_DIR/lib/fd-picker.sh f ignore)'
+  --bind 'ctrl-t:transform($FZF_DIR/lib/fd-picker.sh f home)'
+  --bind 'alt-r:transform($FZF_DIR/lib/fd-picker.sh f reload)'
   --preview='\$FZF_DIR/lib/preview.sh {1}'
   --bind 'ctrl-y:execute-silent(cut -f1 {+f} | while IFS= read -r f; do realpath \"\$f\"; done | sd \"\n\" \" \" | sd \" \$\" \"\" | tee >(\$FZF_DIR/lib/recents-add.sh ctrl-t) | ucopy)+abort'
 "
@@ -60,14 +55,11 @@ export FZF_ALT_C_OPTS="--height=40
   --scheme=history
   --tiebreak=length
   --delimiter='\t' --with-nth=2 --accept-nth=1
-  --info-command='case \"\$FZF_PROMPT\" in *'$__fzf_zws'*) printf \"󰋜 %s\" \"\$FZF_INFO\" ;; *) printf \"%s\" \"\$FZF_INFO\" ;; esac'
-  --bind 'alt-i:transform: [[ {fzf:prompt} == *'$__fzf_zws'* ]] \
-      && echo \"reload($FZF_ALT_C_COMMAND --no-ignore --absolute-path . ~)\" \
-      || echo \"reload($FZF_ALT_C_COMMAND --no-ignore)\"'
-  --bind 'alt-c:reload($FZF_ALT_C_COMMAND --absolute-path . ~)+change-prompt(> '$__fzf_zws')'
-  --bind 'alt-r:transform: [[ {fzf:prompt} == *'$__fzf_zws'* ]] \
-      && echo \"reload($FZF_ALT_C_COMMAND --absolute-path . ~)\" \
-      || echo \"reload($FZF_ALT_C_COMMAND)\"'
+  --info-command='$FZF_DIR/lib/fd-picker.sh d info'
+  --bind 'alt-h:transform($FZF_DIR/lib/fd-picker.sh d hidden)'
+  --bind 'alt-i:transform($FZF_DIR/lib/fd-picker.sh d ignore)'
+  --bind 'alt-c:transform($FZF_DIR/lib/fd-picker.sh d home)'
+  --bind 'alt-r:transform($FZF_DIR/lib/fd-picker.sh d reload)'
   --preview='\$FZF_DIR/lib/preview.sh {1}'
   --bind 'ctrl-y:execute-silent(cut -f1 {+f} | while IFS= read -r f; do realpath \"\$f\"; done | sd \"\n\" \" \" | sd \" \$\" \"\" | tee >(\$FZF_DIR/lib/recents-add.sh alt-c) | ucopy)+abort'
 "
