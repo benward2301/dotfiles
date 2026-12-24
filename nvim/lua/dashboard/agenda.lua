@@ -60,7 +60,7 @@ local function fetch(files)
           hl = item:get_hlgroup() or (date:has_time() and 'AlphaAgendaTime') or nil,
           carry = (deadline and '@org.agenda.deadline') or (date:is_scheduled() and '@org.agenda.scheduled_past') or nil,
         }
-        if entry.carry and date:is_before(agenda_day.day, 'day') then
+        if entry.carry and not item.is_same_day and date:is_before(agenda_day.day, 'day') then
           entry.date = date:format '%Y-%m-%d'
           entry.label = deadline and 'Deadline' or 'Scheduled'
           table.insert(overdue, entry)
